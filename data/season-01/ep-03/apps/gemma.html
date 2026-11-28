@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Subtext — The Unspoken Journal</title>
+    <meta name="description" content="A keyboard-only journal for recording the gap between what is said and what is meant.">
+    <style>
+        :root {
+            --bg-color: #fdfaf3;
+            --line-color: #d1e5f0;
+            --margin-color: #ffcccc;
+            --text-public: #2c3e50;
+            --text-private: #8e44ad;
+            --accent: #3498db;
+            --cursor-color: #2c3e50;
+            --highlight: rgba(52, 152, 219, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            font-family: 'Courier New', Courier, monospace;
+            color: var(--text-public);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            cursor: none; /* Visual cue that mouse is not used */
+        }
+
+        #app {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+            position: relative;
+            padding: 20px;
+            padding-bottom: 120px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--text-public);
+            padding-bottom: 10px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        #journal-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            position: relative;
+        }
+
+        .entry-group {
+            position: relative;
+            padding: 0 10px;
+            transition: background 0.2s;
+            border-left: 4px solid transparent;
+        }
+
+        .entry-group.active {
+            background: var(--highlight);
+            border-left: 4px solid var(--accent);
+        }
+
+        .line-public {
+            border-bottom: 1px solid var(--line-color);
+            padding: 8px 0;
+            font-weight: bold;
+            font-size: 1.1rem;
+            min-height: 1.5em;
+            display: flex;
+            align-items: center;
+        }
+
+        .line-private {
+            font-style: italic;
+            color: var(--text-private);
+            font-size: 0.9rem;
+            padding: 4px 0 8px 20px;
+            min-height: 1.2em;
+            opacity: 0.3;
+            transition: opacity 0.3s;
+            display: flex;
+            align-items: center;
+        }
+
+        .reveal-mode .line-private {
+            opacity: 1;
+        }
+
+        .active .line-private.editing {
+            opacity: 1;
+            color: var(--accent);
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 1.2em;
+            background: var(--cursor-color);
+            margin-left: 2px;
+            animation: blink 1s step-end infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        #key-legend {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            font-size: 0.8rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            z-index: 100;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.2);
+        }
+
+        .key-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        kbd {
+            background: #455a64;
+            padding: 2px 6px;
+            border-radius: 3px;
+            border: 1px solid #78909c;
+            font-family: inherit;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .empty-state {
+            text-align: center;
+            margin-top: 50px;
+            color: #95a5a6;
+            font-style: italic;
+        }
+
+        /* Mobile adjustments */
+        @media (max-width: 390px) {
+            #app { padding: 10px; }
+            h1 { font-size: 1.2rem; }
+            #key-legend { font-size: 0.7rem; padding: 10px; }
+            .line-public { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app">
+        <header>
+            <h1>Subtext</h1>
+        </header>
+        <div id="journal-container"></div>
+    </div>
+
+    <div id="key-legend">
+        <div class="key-item"><kbd>↑</kbd><kbd>↓</kbd> Navigate</div>
+        <div class="key-item"><kbd>Enter</kbd> Switch Line</div>
+        <div class="key-item"><kbd>Ctrl+N</kbd> New Entry</div>
+        <div class="key-item"><kbd>Ctrl+X</kbd> Delete</div>
+        <div class="key-item"><kbd>Space</kbd> Reveal All</div>
+    </div>
+
+    <script>
+        (function() {
+            const STORAGE_KEY = 'subtext_journal_data';
+            
+            // Initial Demo Content
+            const demoContent = [
+                { public: "I'm doing great, thanks for asking.", private: "I haven't slept in three days." },
+                { public: "The meeting was very productive.", private: "We spent an hour arguing about a font." },
+                { public: "I'll get that report to you by Friday.", private: "I haven't even started the research." }
+            ];
+
+            let state = {
+                entries: [],
+                activeIndex: 0,
+                activeField: 'public', // 'public' or 'private'
+                revealAll: false
+            };
+
+            function load() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        state.entries = JSON.parse(saved);
+                    } else {
+                        state.entries = [...demoContent];
+                    }
+                } catch (e) {
+                    state.entries = [...demoContent];
+                }
+                render();
+            }
+
+            function save() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.entries));
+                } catch (e) {
+                    // Fallback to memory already handled by state object
+                }
+            }
+
+            function render() {
+                const container = document.getElementById('journal-container');
+                container.innerHTML = '';
+
+                if (state.entries.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No entries. Press Ctrl+N to begin writing between the lines.</div>';
+                    return;
+                }
+
+                if (state.revealAll) {
+                    container.classList.add('reveal-mode');
+                } else {
+                    container.classList.remove('reveal-mode');
+                }
+
+                state.entries.forEach((entry, index) => {
+                    const group = document.createElement('div');
+                    group.className = `entry-group ${index === state.activeIndex ? 'active' : ''}`;
+
+                    const pubDiv = document.createElement('div');
+                    pubDiv.className = 'line-public';
+                    pubDiv.innerHTML = `<span>${entry.public}</span>${(index === state.activeIndex && state.activeField === 'public') ? '<span class="cursor"></span>' : ''}`;
+
+                    const privDiv = document.createElement('div');
+                    privDiv.className = `line-private ${ (index === state.activeIndex && state.activeField === 'private') ? 'editing' : ''}`;
+                    privDiv.innerHTML = `<span>${entry.private}</span>${(index === state.activeIndex && state.activeField === 'private') ? '<span class="cursor"></span>' : ''}`;
+
+                    group.appendChild(pubDiv);
+                    group.appendChild(privDiv);
+                    container.appendChild(group);
+                });
+            }
+
+            function handleKeyDown(e) {
+                // Prevent default browser shortcuts that conflict
+                if (e.ctrlKey && (e.key === 'n' || e.key === 'x')) {
+                    e.preventDefault();
+                }
+
+                // Navigation: Arrows
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    state.activeIndex = Math.min(state.activeIndex + 1, state.entries.length - 1);
+                    render();
+                    return;
+                }
+                if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    state.activeIndex = Math.max(state.activeIndex - 1, 0);
+                    render();
+                    return;
+                }
+
+                // Toggle: Enter
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    state.activeField = state.activeField === 'public' ? 'private' : 'public';
+                    render();
+                    return;
+                }
+
+                // Utility: Space (Reveal All)
+                if (e.code === 'Space' && e.target === document.body) {
+                    e.preventDefault();
+                    state.revealAll = !state.revealAll;
+                    render();
+                    return;
+                }
+
+                // Utility: Ctrl+N (New Entry)
+                if (e.ctrlKey && e.key.toLowerCase() === 'n') {
+                    e.preventDefault();
+                    state.entries.push({ public: '', private: '' });
+                    state.activeIndex = state.entries.length - 1;
+                    state.activeField = 'public';
+                    save();
+                    render();
+                    return;
+                }
+
+                // Utility: Ctrl+X (Delete Entry)
+                if (e.ctrlKey && e.key.toLowerCase() === 'x') {
+                    e.preventDefault();
+                    if (state.entries.length > 0) {
+                        state.entries.splice(state.activeIndex, 1);
+                        state.activeIndex = Math.max(0, state.activeIndex - 1);
+                        save();
+                        render();
+                    }
+                    return;
+                }
+
+                // Text Input
+                if (state.entries.length > 0) {
+                    const entry = state.entries[state.activeIndex];
+                    if (e.key === 'Backspace') {
+                        const field = state.activeField;
+                        entry[field] = entry[field].slice(0, -1);
+                        save();
+                        render();
+                    } else if (e.key.length === 1) {
+                        const field = state.activeField;
+                        entry[field] += e.key;
+                        save();
+                        render();
+                    }
+                }
+            }
+
+            window.addEventListener('keydown', handleKeyDown);
+            load();
+        })();
+    </script>
+</body>
+</html>

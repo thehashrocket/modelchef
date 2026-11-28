@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OmniShift Unit Converter</title>
+  <meta name="description" content="A precision unit converter for length, weight, temperature, and volume designed for quick on-the-go calculations.">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --accent-hover: #0284c7;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --input-bg: #0b1120;
+      --pill-active: #38bdf8;
+      --pill-active-text: #0f172a;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: var(--font-family);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px 12px;
+      line-height: 1.5;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 4px 0 4px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-badge {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #0f172a;
+      font-size: 16px;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .status-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-glow);
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    /* Category Nav */
+    .category-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .cat-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      padding: 8px 4px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.15s ease;
+    }
+
+    .cat-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .cat-btn.active {
+      background: var(--pill-active);
+      color: var(--pill-active-text);
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    /* Converter Card */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
+    }
+
+    .converter-body {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+    }
+
+    .field-group {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .field-group:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .field-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .num-input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-main);
+      font-size: 1.4rem;
+      font-weight: 700;
+      font-family: inherit;
+    }
+
+    .num-input::placeholder {
+      color: #475569;
+    }
+
+    .unit-select {
+      background: #1e293b;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      outline: none;
+      cursor: pointer;
+      max-width: 135px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .unit-select:focus {
+      border-color: var(--accent);
+    }
+
+    /* Swap Center Divider */
+    .swap-divider {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: -4px 0;
+      height: 24px;
+    }
+
+    .swap-line {
+      position: absolute;
+      width: 100%;
+      height: 1px;
+      background: var(--border);
+      z-index: 1;
+    }
+
+    .swap-button {
+      position: relative;
+      z-index: 2;
+      background: #334155;
+      color: var(--text-main);
+      border: 2px solid var(--card-bg);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .swap-button:hover {
+      background: var(--accent);
+      color: var(--pill-active-text);
+      transform: rotate(180deg) scale(1.08);
+    }
+
+    .swap-button:active {
+      transform: rotate(180deg) scale(0.95);
+    }
+
+    .swap-button svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Quick Info Banner */
+    .conversion-formula {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+      padding: 6px 10px;
+      background: rgba(15, 23, 42, 0.4);
+      border-radius: var(--radius-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .copy-pill {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--accent);
+      border-radius: 4px;
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .copy-pill:hover {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    /* History section */
+    .history-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .history-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .history-count {
+      font-size: 0.72rem;
+      background: #334155;
+      color: var(--text-muted);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .clear-history-btn {
+      background: transparent;
+      border: none;
+      color: #ef4444;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 4px;
+    }
+
+    .clear-history-btn:hover {
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .history-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    /* Scrollbar tweak */
+    .history-list::-webkit-scrollbar {
+      width: 4px;
+    }
+    .history-list::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+
+    .history-item {
+      background: var(--input-bg);
+      border: 1px solid rgba(51, 65, 85, 0.6);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .history-item:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .history-details {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      overflow: hidden;
+    }
+
+    .history-expression {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-meta {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .history-cat-badge {
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .restore-arrow {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      padding-left: 6px;
+    }
+    
+    .history-item:hover .restore-arrow {
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <div class="logo">
+        <div class="logo-badge">⇄</div>
+        <h1>OmniShift</h1>
+      </div>
+      <div class="status-badge" id="storage-status">Local Active</div>
+    </header>
+
+    <!-- Category Tabs -->
+    <nav class="category-nav" aria-label="Unit Categories" id="category-nav">
+      <button class="cat-btn active" data-category="length">
+        <svg viewBox="0 0 24 24"><path d="M21.3 15.3l-6.6 6.6c-.4.4-1 .4-1.4 0l-11-11c-.4-.4-.4-1 0-1.4l6.6-6.6c.4-.4 1-.4 1.4 0l11 11c.4.4.4 1 0 1.4z"/><path d="M7.5 4.5l2 2"/><path d="M10.5 7.5l2 2"/><path d="M13.5 10.5l2 2"/></svg>
+        <span>Length</span>
+      </button>
+      <button class="cat-btn" data-category="weight">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/><path d="M12 3v2"/></svg>
+        <span>Weight</span>
+      </button>
+      <button class="cat-btn" data-category="temperature">
+        <svg viewBox="0 0 24 24"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+        <span>Temp</span>
+      </button>
+      <button class="cat-btn" data-category="volume">
+        <svg viewBox="0 0 24 24"><path d="M7 2v20"/><path d="M17 2v20"/><path d="M2 12h20"/><path d="M2 7h20"/><path d="M2 17h20"/></svg>
+        <span>Volume</span>
+      </button>
+    </nav>
+
+    <!-- Main Converter -->
+    <main class="card">
+      <div class="converter-body">
+        <!-- FROM Input -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <span>From</span>
+            <span id="from-unit-abbr">km</span>
+          </div>
+          <div class="input-row">
+            <input type="number" id="from-value" class="num-input" value="42.195" step="any" inputmode="decimal">
+            <select id="from-unit" class="unit-select" aria-label="From Unit"></select>
+          </div>
+        </div>
+
+        <!-- Swap Button -->
+        <div class="swap-divider">
+          <div class="swap-line"></div>
+          <button class="swap-button" id="swap-btn" title="Swap Units" aria-label="Swap units">
+            <svg viewBox="0 0 24 24">
+              <path d="M7 16V4M7 4L3 8M7 4L11 8M17 8v12M17 20l4-4M17 20l-4-4"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- TO Input -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <span>To (Converted)</span>
+            <span id="to-unit-abbr">mi</span>
+          </div>
+          <div class="input-row">
+            <input type="text" id="to-value" class="num-input" readonly placeholder="Result">
+            <select id="to-unit" class="unit-select" aria-label="To Unit"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Context Bar -->
+      <div class="conversion-formula">
+        <span id="formula-text">1 km = 0.621371 mi</span>
+        <button class="copy-pill" id="copy-result-btn">Copy Result</button>
+      </div>
+    </main>
+
+    <!-- History Log -->
+    <section class="history-card">
+      <div class="history-header">
+        <div class="history-title">
+          <span>Recent Conversions</span>
+          <span class="history-count" id="history-badge">10</span>
+        </div>
+        <button class="clear-history-btn" id="clear-history">Clear History</button>
+      </div>
+      <ul class="history-list" id="history-list">
+        <!-- Rendered dynamically -->
+      </ul>
+    </section>
+  </div>
+
+  <script>
+    /* Unit Definitions and Conversions */
+    const UNITS = {
+      length: {
+        m:   { name: 'Meters (m)', factor: 1 },
+        km:  { name: 'Kilometers (km)', factor: 1000 },
+        cm:  { name: 'Centimeters (cm)', factor: 0.01 },
+        mm:  { name: 'Millimeters (mm)', factor: 0.001 },
+        mi:  { name: 'Miles (mi)', factor: 1609.344 },
+        yd:  { name: 'Yards (yd)', factor: 0.9144 },
+        ft:  { name: 'Feet (ft)', factor: 0.3048 },
+        in:  { name: 'Inches (in)', factor: 0.0254 }
+      },
+      weight: {
+        kg:  { name: 'Kilograms (kg)', factor: 1 },
+        g:   { name: 'Grams (g)', factor: 0.001 },
+        mg:  { name: 'Milligrams (mg)', factor: 0.000001 },
+        lb:  { name: 'Pounds (lb)', factor: 0.45359237 },
+        oz:  { name: 'Ounces (oz)', factor: 0.028349523125 },
+        t:   { name: 'Metric Tons (t)', factor: 1000 },
+        st:  { name: 'Stones (st)', factor: 6.35029318 }
+      },
+      temperature: {
+        C: { name: 'Celsius (°C)' },
+        F: { name: 'Fahrenheit (°F)' },
+        K: { name: 'Kelvin (K)' }
+      },
+      volume: {
+        l:     { name: 'Liters (L)', factor: 1 },
+        ml:    { name: 'Milliliters (mL)', factor: 0.001 },
+        m3:    { name: 'Cubic Meters (m³)', factor: 1000 },
+        gal:   { name: 'US Gallons (gal)', factor: 3.785411784 },
+        qt:    { name: 'US Quarts (qt)', factor: 0.946352946 },
+        pt:    { name: 'US Pints (pt)', factor: 0.473176473 },
+        cup:   { name: 'US Cups (cup)', factor: 0.2365882365 },
+        floz:  { name: 'US Fl Ounces (fl oz)', factor: 0.0295735295625 }
+      }
+    };
+
+    const INITIAL_PRELOAD_HISTORY = [
+      { category: 'length', fromVal: 42.195, fromUnit: 'km', toVal: '26.2188', toUnit: 'mi', time: 'Just now' },
+      { category: 'temperature', fromVal: 350, fromUnit: 'F', toVal: '176.667', toUnit: 'C', time: '1m ago' },
+      { category: 'weight', fromVal: 155, fromUnit: 'lb', toVal: '70.3068', toUnit: 'kg', time: '4m ago' },
+      { category: 'volume', fromVal: 2, fromUnit: 'gal', toVal: '7.57082', toUnit: 'l', time: '12m ago' },
+      { category: 'length', fromVal: 6, fromUnit: 'ft', toVal: '182.88', toUnit: 'cm', time: '20m ago' },
+      { category: 'temperature', fromVal: 0, fromUnit: 'C', toVal: '32', toUnit: 'F', time: '35m ago' },
+      { category: 'weight', fromVal: 500, fromUnit: 'g', toVal: '17.637', toUnit: 'oz', time: '45m ago' },
+      { category: 'volume', fromVal: 750, fromUnit: 'ml', toVal: '25.3605', toUnit: 'floz', time: '1h ago' },
+      { category: 'length', fromVal: 100, fromUnit: 'm', toVal: '109.361', toUnit: 'yd', time: '2h ago' },
+      { category: 'weight', fromVal: 1, fromUnit: 't', toVal: '2204.62', toUnit: 'lb', time: '3h ago' }
+    ];
+
+    // Safe Memory Storage Wrapper
+    const safeStore = {
+      memory: null,
+      get: function(key) {
+        try {
+          if (window.localStorage) {
+            const item = localStorage.getItem(key);
+            return item ? JSON.parse(item) : this.memory;
+          }
+        } catch (e) {
+          // Fall back to memory silently
+        }
+        return this.memory;
+      },
+      set: function(key, val) {
+        this.memory = val;
+        try {
+          if (window.localStorage) {
+            localStorage.setItem(key, JSON.stringify(val));
+          }
+        } catch (e) {
+          // Storage blocked or quota exceeded
+        }
+      }
+    };
+
+    // App State
+    let currentCategory = 'length';
+    let historyData = safeStore.get('omni_history') || INITIAL_PRELOAD_HISTORY;
+    let debounceTimer = null;
+
+    // DOM Elements
+    const catButtons = document.querySelectorAll('.cat-btn');
+    const fromValInput = document.getElementById('from-value');
+    const toValInput = document.getElementById('to-value');
+    const fromUnitSelect = document.getElementById('from-unit');
+    const toUnitSelect = document.getElementById('to-unit');
+    const fromUnitAbbr = document.getElementById('from-unit-abbr');
+    const toUnitAbbr = document.getElementById('to-unit-abbr');
+    const swapBtn = document.getElementById('swap-btn');
+    const formulaText = document.getElementById('formula-text');
+    const copyResultBtn = document.getElementById('copy-result-btn');
+    const historyList = document.getElementById('history-list');
+    const historyBadge = document.getElementById('history-badge');
+    const clearHistoryBtn = document.getElementById('clear-history');
+
+    function populateSelects(category, defaultFrom, defaultTo) {
+      const units = UNITS[category];
+      fromUnitSelect.innerHTML = '';
+      toUnitSelect.innerHTML = '';
+
+      const keys = Object.keys(units);
+      keys.forEach(k => {
+        const optFrom = document.createElement('option');
+        optFrom.value = k;
+        optFrom.textContent = units[k].name;
+        fromUnitSelect.appendChild(optFrom);
+
+        const optTo = document.createElement('option');
+        optTo.value = k;
+        optTo.textContent = units[k].name;
+        toUnitSelect.appendChild(optTo);
+      });
+
+      fromUnitSelect.value = defaultFrom || keys[1] || keys[0];
+      toUnitSelect.value = defaultTo || keys[4] || keys[keys.length - 1];
+    }
+
+    function calculate(val, from, to, category) {
+      if (isNaN(val) || val === '') return '';
+      const num = Number(val);
+
+      if (category === 'temperature') {
+        if (from === to) return num;
+        let c;
+        if (from === 'C') c = num;
+        else if (from === 'F') c = (num - 32) * (5 / 9);
+        else if (from === 'K') c = num - 273.15;
+
+        let res;
+        if (to === 'C') res = c;
+        else if (to === 'F') res = (c * (9 / 5)) + 32;
+        else if (to === 'K') res = c + 273.15;
+        return formatNumber(res);
+      }
+
+      const fFactor = UNITS[category][from].factor;
+      const tFactor = UNITS[category][to].factor;
+      const inBase = num * fFactor;
+      const result = inBase / tFactor;
+      return formatNumber(result);
+    }
+
+    function formatNumber(num) {
+      if (typeof num !== 'number' || isNaN(num)) return '';
+      if (Math.abs(num) === 0) return '0';
+      if (Math.abs(num) >= 1e9 || (Math.abs(num) > 0 && Math.abs(num) < 1e-6)) {
+        return num.toExponential(6);
+      }
+      return parseFloat(num.toPrecision(7)).toString();
+    }
+
+    function updateConversion(recordInHistory = false) {
+      const fromU = fromUnitSelect.value;
+      const toU = toUnitSelect.value;
+      const fromVal = fromValInput.value;
+
+      fromUnitAbbr.textContent = fromU;
+      toUnitAbbr.textContent = toU;
+
+      if (fromVal === '') {
+        toValInput.value = '';
+        formulaText.textContent = `1 ${fromU} = ${calculate(1, fromU, toU, currentCategory)} ${toU}`;
+        return;
+      }
+
+      const res = calculate(fromVal, fromU, toU, currentCategory);
+      toValInput.value = res;
+
+      // Update baseline formula tag
+      const baseRatio = calculate(1, fromU, toU, currentCategory);
+      formulaText.textContent = `1 ${fromU} = ${baseRatio} ${toU}`;
+
+      if (recordInHistory && res !== '') {
+        pushHistory({
+          category: currentCategory,
+          fromVal: Number(fromVal),
+          fromUnit: fromU,
+          toVal: res,
+          toUnit: toU,
+          time: 'Just now'
+        });
+      }
+    }
+
+    function pushHistory(entry) {
+      // Avoid duplicate consecutive entries
+      if (historyData.length > 0) {
+        const top = historyData[0];
+        if (top.category === entry.category &&
+            top.fromVal === entry.fromVal &&
+            top.fromUnit === entry.fromUnit &&
+            top.toUnit === entry.toUnit) {
+          return;
+        }
+      }
+
+      historyData.unshift(entry);
+      if (historyData.length > 10) {
+        historyData = historyData.slice(0, 10);
+      }
+      safeStore.set('omni_history', historyData);
+      renderHistory();
+    }
+
+    function renderHistory() {
+      historyList.innerHTML = '';
+      historyBadge.textContent = historyData.length;
+
+      if (historyData.length === 0) {
+        const emptyItem = document.createElement('li');
+        emptyItem.style.padding = '12px';
+        emptyItem.style.textAlign = 'center';
+        emptyItem.style.color = '#64748b';
+        emptyItem.style.fontSize = '0.8rem';
+        emptyItem.textContent = 'No recent conversions';
+        historyList.appendChild(emptyItem);
+        return;
+      }
+
+      historyData.forEach((item, index) => {
+        const li = document.createElement('li');
+        li.className = 'history-item';
+        li.tabIndex = 0;
+        li.setAttribute('role', 'button');
+        li.setAttribute('aria-label', `Restore ${item.fromVal} ${item.fromUnit} to ${item.toVal} ${item.toUnit}`);
+
+        li.innerHTML = `
+          <div class="history-details">
+            <span class="history-expression">${item.fromVal} ${item.fromUnit} = <strong>${item.toVal} ${item.toUnit}</strong></span>
+            <div class="history-meta">
+              <span class="history-cat-badge">${item.category}</span>
+              <span>•</span>
+              <span>${item.time || 'Recent'}</span>
+            </div>
+          </div>
+          <span class="restore-arrow">↩</span>
+        `;
+
+        const restoreAction = () => {
+          setCategory(item.category, item.fromUnit, item.toUnit);
+          fromValInput.value = item.fromVal;
+          updateConversion(false);
+          fromValInput.focus();
+        };
+
+        li.addEventListener('click', restoreAction);
+        li.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            restoreAction();
+          }
+        });
+
+        historyList.appendChild(li);
+      });
+    }
+
+    function setCategory(cat, defaultFrom, defaultTo) {
+      currentCategory = cat;
+      catButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.category === cat);
+      });
+      populateSelects(cat, defaultFrom, defaultTo);
+    }
+
+    // Event Listeners
+    catButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.category;
+        setCategory(cat);
+        // Sensible initial values per category
+        if (cat === 'temperature') fromValInput.value = 100;
+        else if (cat === 'weight') fromValInput.value = 1;
+        else if (cat === 'volume') fromValInput.value = 1;
+        else fromValInput.value = 10;
+        updateConversion(true);
+      });
+    });
+
+    fromValInput.addEventListener('input', () => {
+      updateConversion(false);
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        if (fromValInput.value !== '') {
+          updateConversion(true);
+        }
+      }, 700);
+    });
+
+    fromUnitSelect.addEventListener('change', () => updateConversion(true));
+    toUnitSelect.addEventListener('change', () => updateConversion(true));
+
+    swapBtn.addEventListener('click', () => {
+      const tempUnit = fromUnitSelect.value;
+      fromUnitSelect.value = toUnitSelect.value;
+      toUnitSelect.value = tempUnit;
+
+      if (toValInput.value && !isNaN(toValInput.value)) {
+        fromValInput.value = toValInput.value;
+      }
+      updateConversion(true);
+    });
+
+    copyResultBtn.addEventListener('click', () => {
+      const val = toValInput.value;
+      if (!val) return;
+      const textToCopy = `${val} ${toUnitSelect.value}`;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(textToCopy).catch(() => {});
+      }
+      copyResultBtn.textContent = 'Copied!';
+      setTimeout(() => {
+        copyResultBtn.textContent = 'Copy Result';
+      }, 1400);
+    });
+
+    clearHistoryBtn.addEventListener('click', () => {
+      historyData = [];
+      safeStore.set('omni_history', []);
+      renderHistory();
+    });
+
+    // Boot up
+    (function init() {
+      setCategory('length', 'km', 'mi');
+      fromValInput.value = 42.195;
+      updateConversion(false);
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>

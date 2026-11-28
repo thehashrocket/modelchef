@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Between the Lines · Forensic Subtext & Interlinear Desk</title>
+<meta name="description" content="A keyboard-driven forensic reading workstation that reveals unspoken intent, psychological tactics, and subtext tension between the lines of high-stakes transcripts.">
+<style>
+  :root {
+    --bg-dark: #0a0b0e;
+    --bg-panel: #12141a;
+    --bg-card: #181b24;
+    --bg-elevated: #222633;
+    --border: #2a2f3f;
+    --border-bright: #3d455d;
+    --text-main: #ecebe6;
+    --text-muted: #8d95aa;
+    --text-faint: #565d70;
+    --amber: #f59e0b;
+    --amber-glow: rgba(245, 158, 11, 0.15);
+    --cyan: #38bdf8;
+    --cyan-glow: rgba(56, 189, 248, 0.15);
+    --rose: #fb7185;
+    --rose-glow: rgba(251, 113, 133, 0.18);
+    --emerald: #34d399;
+    --kbd-bg: #282d3d;
+    --kbd-border: #444c66;
+    --kbd-text: #f1f5f9;
+    --font-serif: "Georgia", "Times New Roman", Cambria, serif;
+    --font-mono: ui-monospace, "SF Mono", "Roboto Mono", Menlo, Consolas, monospace;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  /* Keyboard tag styling */
+  kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--kbd-text);
+    background: var(--kbd-bg);
+    border: 1px solid var(--kbd-border);
+    border-bottom: 2px solid #1a1e29;
+    border-radius: 4px;
+    padding: 2px 6px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    text-transform: uppercase;
+  }
+
+  /* App Shell */
+  .app-container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0;
+  }
+
+  /* Top Bar */
+  header.top-bar {
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    color: #000;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 900;
+    padding: 3px 6px;
+    border-radius: 3px;
+    letter-spacing: 0.05em;
+  }
+
+  .brand-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text-main);
+  }
+
+  .brand-subtitle {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    display: none;
+  }
+  @media (min-width: 640px) {
+    .brand-subtitle { display: inline; }
+  }
+
+  /* Global Keyboard HUD banner */
+  .key-hud {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .key-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .key-pill.active {
+    border-color: var(--amber);
+    color: var(--text-main);
+    background: var(--bg-elevated);
+  }
+
+  .recent-key-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #1e1b12;
+    border: 1px solid var(--amber);
+    color: var(--amber);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+    animation: flashKey 0.3s ease-out;
+  }
+
+  @keyframes flashKey {
+    0% { transform: scale(1.15); background: var(--amber); color: #000; }
+    100% { transform: scale(1.0); }
+  }
+
+  /* Document Bar */
+  .doc-bar {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .doc-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+  }
+
+  .doc-tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-bright);
+    color: var(--cyan);
+    border-radius: 4px;
+  }
+
+  .doc-title {
+    font-weight: 600;
+    color: var(--text-main);
+  }
+
+  .lens-selector {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    max-width: 100%;
+    padding-bottom: 2px;
+  }
+
+  .lens-btn {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    padding: 4px 8px;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .lens-btn.selected {
+    background: var(--bg-elevated);
+    border-color: var(--amber);
+    color: var(--text-main);
+    box-shadow: 0 0 8px var(--amber-glow);
+  }
+
+  /* Main Workspace Split */
+  .workspace {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    flex: 1;
+    min-height: calc(100vh - 120px);
+    width: 100%;
+  }
+
+  @media (max-width: 900px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Left Column: Interlinear Reading Canvas */
+  .reading-pane {
+    padding: 20px 24px;
+    overflow-y: auto;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  @media (max-width: 600px) {
+    .reading-pane {
+      padding: 14px 12px;
+      border-right: none;
+    }
+  }
+
+  .controls-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed var(--border);
+  }
+
+  .action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .btn-action {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-bright);
+    color: var(--text-main);
+    font-size: 0.75rem;
+    padding: 5px 9px;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  .btn-action:hover, .btn-action:focus-visible {
+    border-color: var(--cyan);
+    outline: none;
+  }
+
+  .btn-action.active-mode {
+    border-color: var(--rose);
+    background: var(--rose-glow);
+    color: #fff;
+  }
+
+  /* The Lines Deck */
+  .transcript-deck {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* An individual Transcript Line Unit */
+  .line-block {
+    position: relative;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--border-bright);
+    border-radius: 6px;
+    padding: 12px 16px;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .line-block.focused {
+    border-color: var(--cyan);
+    border-left: 4px solid var(--amber);
+    background: #141722;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 12px var(--amber-glow);
+  }
+
+  .line-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .speaker-id {
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .speaker-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .line-metrics {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+  }
+
+  .metric-badge {
+    padding: 2px 5px;
+    border-radius: 3px;
+    background: var(--bg-card);
+  }
+
+  .disparity-pill {
+    color: var(--rose);
+    border: 1px solid rgba(251, 113, 133, 0.3);
+  }
+
+  /* The Spoken Line Text (Surface) */
+  .surface-line {
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    color: var(--text-main);
+    line-height: 1.55;
+    position: relative;
+  }
+
+  @media (max-width: 600px) {
+    .surface-line {
+      font-size: 1.05rem;
+    }
+  }
+
+  /* The Interlinear Space "Between the Lines" */
+  .interlinear-canal {
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: max-height 0.35s ease, opacity 0.3s ease, transform 0.3s ease, margin 0.25s ease;
+  }
+
+  .interlinear-canal.expanded {
+    max-height: 480px;
+    opacity: 1;
+    transform: translateY(0);
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border-bright);
+  }
+
+  .interlinear-layer {
+    background: var(--bg-card);
+    border-radius: 5px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border-left: 3px solid transparent;
+  }
+
+  .interlinear-layer:last-child {
+    margin-bottom: 0;
+  }
+
+  .layer-subtext {
+    border-left-color: var(--amber);
+    background: rgba(245, 158, 11, 0.05);
+  }
+
+  .layer-tactic {
+    border-left-color: var(--cyan);
+    background: rgba(56, 189, 248, 0.05);
+  }
+
+  .layer-micro {
+    border-left-color: #a78bfa;
+    background: rgba(167, 139, 250, 0.05);
+  }
+
+  .layer-user-note {
+    border-left-color: var(--emerald);
+    background: rgba(52, 211, 153, 0.08);
+  }
+
+  .layer-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+  }
+
+  .layer-subtext .layer-heading { color: var(--amber); }
+  .layer-tactic .layer-heading { color: var(--cyan); }
+  .layer-micro .layer-heading { color: #a78bfa; }
+  .layer-user-note .layer-heading { color: var(--emerald); }
+
+  .layer-body {
+    font-size: 0.88rem;
+    color: #d1d5db;
+    line-height: 1.45;
+  }
+
+  .layer-body.subtext-emphasis {
+    font-style: italic;
+    color: #fde68a;
+  }
+
+  /* Right Column: Telemetry & Forensic Inspector */
+  .inspector-pane {
+    background: var(--bg-panel);
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    border-top: none;
+    overflow-y: auto;
+  }
+
+  .inspector-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .card-title {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Disparity Waveform Canvas */
+  .canvas-container {
+    width: 100%;
+    height: 110px;
+    position: relative;
+  }
+
+  canvas#waveform {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 4px;
+    background: #0d0f14;
+    border: 1px solid var(--border);
+  }
+
+  /* Tactic & Disparity Gauges */
+  .gauge-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.8rem;
+  }
+
+  .gauge-label {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+  }
+
+  .gauge-bar-outer {
+    flex: 1;
+    height: 6px;
+    background: #252a38;
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .gauge-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.3s ease;
+  }
+
+  .gauge-value {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    min-width: 32px;
+    text-align: right;
+  }
+
+  /* Speaker Radar */
+  .speaker-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .speaker-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+
+  .speaker-box-name {
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .speaker-box-metric {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
+  /* Keybinding Help Drawer / Overlay */
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .modal-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-bright);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.8);
+    border-radius: 10px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+
+  .modal-title {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .key-table {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 14px;
+    font-size: 0.85rem;
+    align-items: center;
+  }
+
+  .key-desc {
+    color: #cbd5e1;
+  }
+
+  /* Note Input Overlay */
+  .note-input-field {
+    width: 100%;
+    background: #0e1017;
+    border: 1px solid var(--cyan);
+    border-radius: 6px;
+    padding: 10px 12px;
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    resize: none;
+    outline: none;
+  }
+
+  .note-input-field:focus {
+    box-shadow: 0 0 10px var(--cyan-glow);
+  }
+
+  /* Bottom status strip */
+  footer.bottom-bar {
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border);
+    padding: 6px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .status-left, .status-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* Mobile Guard: ensure strictly zero horizontal scroll */
+  @media (max-width: 480px) {
+    header.top-bar, .doc-bar, .reading-pane, .inspector-pane, footer.bottom-bar {
+      padding-left: 10px;
+      padding-right: 10px;
+    }
+    .key-hud {
+      display: none; /* Keep compact on tiny phones, visible in footer */
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- Top Navigation & Keystroke Telemetry -->
+  <header class="top-bar" role="banner">
+    <div class="brand">
+      <span class="brand-badge">BTL-1</span>
+      <span class="brand-title">Between the Lines</span>
+      <span class="brand-subtitle">— Forensic Interlinear Subtext Desk</span>
+    </div>
+
+    <!-- Live Keystroke HUD Indicator -->
+    <div class="key-hud" aria-live="polite">
+      <div id="liveKeyIndicator" class="recent-key-badge">
+        KEY: <kbd id="liveKeyName">READY</kbd>
+      </div>
+      <div class="key-pill">
+        <kbd>J</kbd>/<kbd>K</kbd> Line
+      </div>
+      <div class="key-pill">
+        <kbd>SPACE</kbd> Interline
+      </div>
+      <div class="key-pill">
+        <kbd>X</kbd> X-Ray
+      </div>
+      <div class="key-pill">
+        <kbd>1-4</kbd> Lens
+      </div>
+      <div class="key-pill">
+        <kbd>?</kbd> Map
+      </div>
+    </div>
+  </header>
+
+  <!-- Document & Lens Bar -->
+  <div class="doc-bar">
+    <div class="doc-info">
+      <span class="doc-tag" id="docScenarioTag">DOSSIER</span>
+      <span class="doc-title" id="docScenarioTitle">The Reykjavik Summit (1986)</span>
+      <kbd title="Switch Scenario">D</kbd>
+    </div>
+
+    <div class="lens-selector" role="tablist" aria-label="Subtext Lenses">
+      <button class="lens-btn selected" id="lensBtn1" onclick="setLens(1)" role="tab" aria-selected="true">
+        <kbd>1</kbd> Subtext Intent
+      </button>
+      <button class="lens-btn" id="lensBtn2" onclick="setLens(2)" role="tab" aria-selected="false">
+        <kbd>2</kbd> Tactics
+      </button>
+      <button class="lens-btn" id="lensBtn3" onclick="setLens(3)" role="tab" aria-selected="false">
+        <kbd>3</kbd> Biometric / Cues
+      </button>
+      <button class="lens-btn" id="lensBtn4" onclick="setLens(4)" role="tab" aria-selected="false">
+        <kbd>4</kbd> All Layers
+      </button>
+    </div>
+  </div>
+
+  <!-- Workspace Split: Reading Canvas + Inspector -->
+  <main class="workspace" role="main">
+    
+    <!-- Left: Reading & Interlinear Expansion Pane -->
+    <section class="reading-pane" aria-label="Document Lines">
+      <div class="controls-strip">
+        <div class="action-buttons">
+          <button class="btn-action" id="btnToggleXRay" onclick="toggleXRayAll()">
+            <kbd>X</kbd> <span>Interlinear X-Ray: <b id="xrayStateLabel">OFF</b></span>
+          </button>
+          <button class="btn-action" id="btnAddNote" onclick="openNoteModal()">
+            <kbd>N</kbd> <span>Insert Note Between Lines</span>
+          </button>
+          <button class="btn-action" id="btnPlayPace" onclick="toggleAutoPace()">
+            <kbd>P</kbd> <span>Auto-Pace: <b id="paceStateLabel">STOPPED</b></span>
+          </button>
+        </div>
+        <div style="font-size:0.75rem; color:var(--text-muted); font-family:var(--font-mono);">
+          Line <span id="currentLineCounter" style="color:var(--text-main); font-weight:700;">1</span> of <span id="totalLinesCounter">8</span>
+        </div>
+      </div>
+
+      <!-- Transcript Container rendered via JS -->
+      <div class="transcript-deck" id="transcriptDeck" tabindex="0" role="feed" aria-label="Lines of text with interlinear layers">
+        <!-- Lines inserted dynamically -->
+      </div>
+    </section>
+
+    <!-- Right: Telemetry, Tension Waveform & Psychological Forensic Inspector -->
+    <aside class="inspector-pane" aria-label="Forensic Inspector">
+      <!-- Subtext Disparity Waveform -->
+      <div class="inspector-card">
+        <div class="card-title">
+          <span>Subtext Disparity Waveform</span>
+          <kbd title="Waveform tracks spoken vs unsaid gulf">LIVE</kbd>
+        </div>
+        <div class="canvas-container">
+          <canvas id="waveform" width="300" height="110"></canvas>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--text-faint); font-family:var(--font-mono);">
+          <span>SURFACE UTTERANCE</span>
+          <span style="color:var(--rose);">▲ PEAK SUBTEXT DELTA</span>
+        </div>
+      </div>
+
+      <!-- Focus Line Inspector -->
+      <div class="inspector-card" id="focusInspectorCard">
+        <div class="card-title">
+          <span>Selected Line Analysis</span>
+          <span id="inspectSpeaker" style="color:var(--cyan); font-family:var(--font-mono);">SPEAKER</span>
+        </div>
+        
+        <div class="gauge-row">
+          <span class="gauge-label">Subtext Tension Gap</span>
+          <div class="gauge-bar-outer">
+            <div class="gauge-bar-fill" id="tensionGaugeFill" style="width: 72%; background: var(--rose);"></div>
+          </div>
+          <span class="gauge-value" id="tensionGaugeVal" style="color: var(--rose);">72%</span>
+        </div>
+
+        <div class="gauge-row">
+          <span class="gauge-label">Surface Sincerity</span>
+          <div class="gauge-bar-outer">
+            <div class="gauge-bar-fill" id="sincerityGaugeFill" style="width: 28%; background: var(--amber);"></div>
+          </div>
+          <span class="gauge-value" id="sincerityGaugeVal" style="color: var(--amber);">28%</span>
+        </div>
+
+        <div style="border-top:1px dashed var(--border); padding-top:8px; display:flex; flex-direction:column; gap:4px;">
+          <div style="font-size:0.7rem; font-family:var(--font-mono); color:var(--text-muted); text-transform:uppercase;">Dominant Tactic</div>
+          <div id="inspectTacticBadge" style="font-size:0.82rem; font-weight:600; color:var(--cyan);">STRATEGIC CAPITULATION</div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          <div style="font-size:0.7rem; font-family:var(--font-mono); color:var(--text-muted); text-transform:uppercase;">Physiological Stress Vector</div>
+          <div id="inspectBioVector" style="font-size:0.8rem; color:#cbd5e1; font-family:var(--font-mono);">Averted gaze; 1.4s cadence stall</div>
+        </div>
+      </div>
+
+      <!-- Dialogue Speaker Dynamics -->
+      <div class="inspector-card">
+        <div class="card-title">
+          <span>Speaker Leverage Balance</span>
+          <kbd>STATS</kbd>
+        </div>
+        <div class="speaker-stats">
+          <div class="speaker-box" id="speakerBoxA">
+            <div class="speaker-box-name">
+              <span class="speaker-dot" style="background:#38bdf8;"></span>
+              <span id="spkAName">SPEAKER A</span>
+            </div>
+            <div class="speaker-box-metric" id="spkAMetric">DOMINANCE: 54%</div>
+          </div>
+          <div class="speaker-box" id="speakerBoxB">
+            <div class="speaker-box-name">
+              <span class="speaker-dot" style="background:#fb7185;"></span>
+              <span id="spkBName">SPEAKER B</span>
+            </div>
+            <div class="speaker-box-metric" id="spkBMetric">DEFENSE: 46%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Shortcuts Guide Card -->
+      <div class="inspector-card" style="background:transparent; border-style:dashed;">
+        <div class="card-title">
+          <span>Keyboard Reference</span>
+          <kbd>?</kbd>
+        </div>
+        <div style="font-size:0.75rem; color:var(--text-muted); display:flex; flex-direction:column; gap:6px;">
+          <div><kbd>J</kbd> / <kbd>K</kbd> or <kbd>↓</kbd> / <kbd>↑</kbd> : Step line</div>
+          <div><kbd>SPACE</kbd> : Open line subtext canal</div>
+          <div><kbd>X</kbd> : Toggle X-Ray (read between all lines)</div>
+          <div><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> : Switch interlinear lens</div>
+          <div><kbd>N</kbd> : Add your note between the lines</div>
+          <div><kbd>D</kbd> : Cycle scenario dossiers</div>
+          <div><kbd>P</kbd> : Autoplay line reading</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Bottom Navigation & System Telemetry -->
+  <footer class="bottom-bar">
+    <div class="status-left">
+      <span>MODE: <strong id="footMode" style="color:var(--text-main);">FORENSIC INTERLINEAR</strong></span>
+      <span>LENS: <strong id="footLens" style="color:var(--amber);">SUBTEXT INTENT</strong></span>
+      <span>KEYBOARD FIRST: <strong>ACTIVE</strong></span>
+    </div>
+    <div class="status-right">
+      <span>PRESS <kbd>?</kbd> FOR FULL CHEAT SHEET</span>
+      <span>NO MOUSE REQUIRED</span>
+    </div>
+  </footer>
+</div>
+
+<!-- Keymap Modal Overlay -->
+<div class="modal-overlay" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 class="modal-title" id="helpModalTitle">Between the Lines · Keystroke System</h3>
+      <kbd title="Press Escape to Close">ESC</kbd>
+    </div>
+    <div class="key-table">
+      <div><kbd>J</kbd> / <kbd>↓</kbd></div>
+      <div class="key-desc">Advance to next transcript line</div>
+
+      <div><kbd>K</kbd> / <kbd>↑</kbd></div>
+      <div class="key-desc">Return to previous transcript line</div>
+
+      <div><kbd>SPACE</kbd></div>
+      <div class="key-desc">Expand / collapse current interlinear subtext canal</div>
+
+      <div><kbd>X</kbd></div>
+      <div class="key-desc">Toggle X-Ray Mode (opens space between all lines simultaneously)</div>
+
+      <div><kbd>1</kbd></div>
+      <div class="key-desc">Switch to Lens 1: Unspoken Intent & Hidden Agenda</div>
+
+      <div><kbd>2</kbd></div>
+      <div class="key-desc">Switch to Lens 2: Psychological Tactics & Power Plays</div>
+
+      <div><kbd>3</kbd></div>
+      <div class="key-desc">Switch to Lens 3: Biometric Stress & Micro-Beats</div>
+
+      <div><kbd>4</kbd></div>
+      <div class="key-desc">Switch to Lens 4: Full Multi-Channel Interlinear Dossier</div>
+
+      <div><kbd>N</kbd></div>
+      <div class="key-desc">Annotate: Insert custom interlinear note beneath active line</div>
+
+      <div><kbd>D</kbd></div>
+      <div class="key-desc">Cycle Scenario (Reykjavik, The Interrogation, Macbeth)</div>
+
+      <div><kbd>P</kbd></div>
+      <div class="key-desc">Toggle dramatic Auto-Pace line playback</div>
+
+      <div><kbd>?</kbd> or <kbd>H</kbd></div>
+      <div class="key-desc">Toggle this Keybinding overlay</div>
+
+      <div><kbd>ESC</kbd></div>
+      <div class="key-desc">Dismiss any open modal or prompt</div>
+    </div>
+    <div style="font-size:0.75rem; color:var(--text-faint); text-align:right;">
+      Press <kbd>ESC</kbd> to return to document
+    </div>
+  </div>
+</div>
+
+<!-- Interlinear Note Insertion Modal -->
+<div class="modal-overlay" id="noteModal" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 class="modal-title" id="noteModalTitle">Annotate Between the Lines</h3>
+      <kbd>ESC</kbd>
+    </div>
+    <div style="font-size:0.82rem; color:var(--text-muted);">
+      Insert an interlinear observation directly beneath line <span id="noteTargetLineNum" style="color:var(--cyan); font-weight:700;">1</span>:
+    </div>
+    <textarea id="noteInput" class="note-input-field" rows="3" placeholder="Type your interlinear reading (e.g. feigning deference to conceal tactical preparation)..."></textarea>
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-size:0.72rem; color:var(--text-faint);"><kbd>ENTER</kbd> to Save &bull; <kbd>ESC</kbd> to Cancel</span>
+      <button class="btn-action" onclick="saveCustomNote()" style="border-color:var(--emerald); color:var(--emerald);">
+        <kbd>↵ ENTER</kbd> Commit Note
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* --- SCENARIO DATASETS --- */
+  const SCENARIOS = [
+    {
+      id: "reykjavik",
+      tag: "DECK A-86",
+      title: "The Reykjavik Summit (1986)",
+      speakerA: { name: "Reagan", color: "#38bdf8", role: "POTUS" },
+      speakerB: { name: "Gorbachev", color: "#fb7185", role: "General Secretary" },
+      lines: [
+        {
+          speaker: "Reagan",
+          text: "Mikhail, we both agree that our two great nations do not wish to incinerate humanity. We can begin with honest numbers on intermediate missiles.",
+          subtext: "I need you on defense immediately before we even touch the Strategic Defense Initiative. If you concede Europe, my domestic hawks stand down.",
+          tactic: "Moral High-Ground Anchor",
+          micro: "Leans forward 4 inches; unblinking eye contact; dry swallow.",
+          disparity: 68,
+          sincerity: 32
+        },
+        {
+          speaker: "Gorbachev",
+          text: "Numbers are not our disagreement, Ron. The Soviet Union wants complete elimination of all strategic arms in ten years. But everything hinges on laboratory-only research for space defense.",
+          subtext: "I am cornering you with your own utopian rhetoric. Agree to zero nukes, and your precious 'Star Wars' shield becomes politically untenable.",
+          tactic: "Grand Slam Counter-Leverage",
+          micro: "Pen taps transcript rhythmically; voice pitch drops half an octave.",
+          disparity: 84,
+          sincerity: 22
+        },
+        {
+          speaker: "Reagan",
+          text: "SDI is an insurance policy for the civilized world. I have promised the American people it is not a bargaining chip.",
+          subtext: "Congress has already spent billions. If I trade this away, I will be eaten alive in Washington before Air Force One refuels in Shannon.",
+          tactic: "Inviolate Redline Assertion",
+          micro: "Head tilt slight right; hands clasp into locked fist under table.",
+          disparity: 79,
+          sincerity: 45
+        },
+        {
+          speaker: "Gorbachev",
+          text: "Then history will record that one word—confined to laboratories—prevented the salvation of the planet.",
+          subtext: "The tape recorder is on. Even if this breaks down, European public opinion will blame your obstinate space fantasy, not our refusal.",
+          tactic: "Historical Shaming / Post-Summit Positioning",
+          micro: "Breathing accelerates to 24 bpm; papers neatly aligned with both thumbs.",
+          disparity: 91,
+          sincerity: 15
+        },
+        {
+          speaker: "Reagan",
+          text: "It's a question of trust. We cannot verify intentions behind closed laboratory doors without mutual inspection.",
+          subtext: "I cannot give you this win without something concrete to show my joint chiefs.",
+          tactic: "Verification Deadlock Pivot",
+          micro: "Shoulders drop; slight grimace; glance toward Shultz.",
+          disparity: 64,
+          sincerity: 38
+        },
+        {
+          speaker: "Gorbachev",
+          text: "We offered on-site inspection yesterday. You were not listening, or your advisers forbade you to hear.",
+          subtext: "Driving a wedge between your personal romantic vision and your hawkish Pentagon handlers.",
+          tactic: "Internal Coalition Fracture Probe",
+          micro: "Direct index finger gesture; 1.2s pause between sentences.",
+          disparity: 88,
+          sincerity: 29
+        },
+        {
+          speaker: "Reagan",
+          text: "The meeting is over.",
+          subtext: "I have nothing left to give, and staying in this room makes me look like I am begging.",
+          tactic: "Abrupt Walkout Gambit",
+          micro: "Abrupt chair scrape; jaw clenches; refusal to shake hands.",
+          disparity: 95,
+          sincerity: 8
+        }
+      ]
+    },
+    {
+      id: "interrogation",
+      tag: "CASE 409-B",
+      title: "Interrogation: The Courier's Bag",
+      speakerA: { name: "Agent Cross", color: "#38bdf8", role: "Special Agent" },
+      speakerB: { name: "Miller", color: "#fb7185", role: "Suspect" },
+      lines: [
+        {
+          speaker: "Agent Cross",
+          text: "Coffee is still warm, Martin. You've had a long night in transit. We can get you home before breakfast if we resolve the locker key.",
+          subtext: "I know you were paid 20 grand, but you don't know your partner flipped twenty minutes ago. Give me the key code before you find out you're abandoned.",
+          tactic: "False Haven & Accelerated Horizon",
+          micro: "Pushes ceramic mug 3 inches toward suspect; open palms visible.",
+          disparity: 74,
+          sincerity: 25
+        },
+        {
+          speaker: "Miller",
+          text: "I already told the troopers at the turnpike: that locker belonged to my brother-in-law. I was holding his fishing tackle.",
+          subtext: "I am reciting the exact alibi we prepared, but my pulse is roaring in my ears because the receipt was in my lining.",
+          tactic: "Scripted Alibi Adherence",
+          micro: "Rapid blink rate (48/min); feet crossed tightly behind chair legs.",
+          disparity: 92,
+          sincerity: 10
+        },
+        {
+          speaker: "Agent Cross",
+          text: "Tackle boxes don't usually run on lithium polymer battery packs with encrypted cellular uplinks, do they Martin?",
+          subtext: "Your cover story is shredded. You have five seconds of confusion to panic and switch to self-preservation.",
+          tactic: "Contradiction Hammer",
+          micro: "Quiet baritone tone; zero smile; leans in to dominate visual field.",
+          disparity: 55,
+          sincerity: 70
+        },
+        {
+          speaker: "Miller",
+          text: "I think... I think I'd like to consult with an attorney now.",
+          subtext: "I am terrified. You know everything. If I say another word, I am doing twenty years minimum.",
+          tactic: "Emergency Constitutional Shield",
+          micro: "Tremor in index finger; voice cracks on 'consult'; eyes dart toward exit.",
+          disparity: 85,
+          sincerity: 90
+        }
+      ]
+    },
+    {
+      id: "macbeth",
+      tag: "DRAMA 1.7",
+      title: "Macbeth & Lady Macbeth",
+      speakerA: { name: "Macbeth", color: "#38bdf8", role: "Thane of Glamis" },
+      speakerB: { name: "Lady Macbeth", color: "#fb7185", role: "Consort" },
+      lines: [
+        {
+          speaker: "Macbeth",
+          text: "We will proceed no further in this business. He hath honour'd me of late, and I have bought golden opinions from all sorts of people.",
+          subtext: "My nerve has broken. I am terrified of damnation and retribution, yet I couch my fear as sudden gratitude and moral propriety.",
+          tactic: "Moral Deflection to Mask Cowardice",
+          micro: "Cannot meet her gaze; pacing uneven staccato steps; nervous ring twisting.",
+          disparity: 86,
+          sincerity: 35
+        },
+        {
+          speaker: "Lady Macbeth",
+          text: "Was the hope drunk wherein you dress'd yourself? Hath it slept since? And wakes it now, to look so green and pale at what it did so freely?",
+          subtext: "I will emasculate your hesitation. If I reframe your conscience as cowardice and impotence, you must kill to prove your masculinity.",
+          tactic: "Intimate Emasculation & Shaming",
+          micro: "Cold steady gaze; unhurried venomous inflection; step directly into his path.",
+          disparity: 78,
+          sincerity: 60
+        },
+        {
+          speaker: "Macbeth",
+          text: "Prithee, peace: I dare do all that may become a man; who dares do more is none.",
+          subtext: "You struck the exact nerve. I am desperately defending my manhood while knowing I am sliding toward slaughter.",
+          tactic: "Ego Armor Rally",
+          micro: "Hands thrown up; flared nostrils; defensive retreat backward.",
+          disparity: 70,
+          sincerity: 50
+        },
+        {
+          speaker: "Lady Macbeth",
+          text: "When you durst do it, then you were a man. Screw your courage to the sticking-place, and we'll not fail.",
+          subtext: "The kill is decided. I take the reins of your will and lock you into the blood pact forever.",
+          tactic: "Hypnotic Closure & Indomitable Resolve",
+          micro: "Firm grip on his wrist; voice drops to conspiratorial whisper.",
+          disparity: 82,
+          sincerity: 75
+        }
+      ]
+    }
+  ];
+
+  /* --- APPLICATION STATE --- */
+  let currentScenarioIdx = 0;
+  let activeLineIndex = 0;
+  let activeLens = 1; // 1: Subtext, 2: Tactics, 3: Biometric, 4: All
+  let isXRayMode = false;
+  let isAutoPacing = false;
+  let autoPaceTimer = null;
+  let userNotes = {}; // lineId -> text
+
+  // Try to load any saved state safely
+  try {
+    const savedScenario = localStorage.getItem("btl_scenario");
+    if (savedScenario !== null) {
+      currentScenarioIdx = parseInt(savedScenario, 10) % SCENARIOS.length;
+    }
+  } catch (e) {
+    // Memory fallback
+  }
+
+  /* --- DOM REFERENCES --- */
+  const liveKeyIndicator = document.getElementById("liveKeyIndicator");
+  const liveKeyName = document.getElementById("liveKeyName");
+  const docScenarioTag = document.getElementById("docScenarioTag");
+  const docScenarioTitle = document.getElementById("docScenarioTitle");
+  const transcriptDeck = document.getElementById("transcriptDeck");
+  const currentLineCounter = document.getElementById("currentLineCounter");
+  const totalLinesCounter = document.getElementById("totalLinesCounter");
+  const xrayStateLabel = document.getElementById("xrayStateLabel");
+  const paceStateLabel = document.getElementById("paceStateLabel");
+  const btnToggleXRay = document.getElementById("btnToggleXRay");
+  const btnPlayPace = document.getElementById("btnPlayPace");
+
+  // Inspector Elements
+  const inspectSpeaker = document.getElementById("inspectSpeaker");
+  const tensionGaugeFill = document.getElementById("tensionGaugeFill");
+  const tensionGaugeVal = document.getElementById("tensionGaugeVal");
+  const sincerityGaugeFill = document.getElementById("sincerityGaugeFill");
+  const sincerityGaugeVal = document.getElementById("sincerityGaugeVal");
+  const inspectTacticBadge = document.getElementById("inspectTacticBadge");
+  const inspectBioVector = document.getElementById("inspectBioVector");
+  const spkAName = document.getElementById("spkAName");
+  const spkAMetric = document.getElementById("spkAMetric");
+  const spkBName = document.getElementById("spkBName");
+  const spkBMetric = document.getElementById("spkBMetric");
+  const footLens = document.getElementById("footLens");
+  const waveformCanvas = document.getElementById("waveform");
+  const helpModal = document.getElementById("helpModal");
+  const noteModal = document.getElementById("noteModal");
+  const noteInput = document.getElementById("noteInput");
+  const noteTargetLineNum = document.getElementById("noteTargetLineNum");
+
+  /* --- RENDER & LOGIC --- */
+
+  function getCurrentDoc() {
+    return SCENARIOS[currentScenarioIdx];
+  }
+
+  function flashKeyUI(keyDisplayName) {
+    liveKeyName.textContent = keyDisplayName;
+    liveKeyIndicator.classList.remove("recent-key-badge");
+    void liveKeyIndicator.offsetWidth; // trigger reflow
+    liveKeyIndicator.classList.add("recent-key-badge");
+  }
+
+  function renderScenario() {
+    const doc = getCurrentDoc();
+    docScenarioTag.textContent = doc.tag;
+    docScenarioTitle.textContent = doc.title;
+    totalLinesCounter.textContent = doc.lines.length;
+    spkAName.textContent = doc.speakerA.name;
+    spkBName.textContent = doc.speakerB.name;
+
+    // Reset line index if bounds exceeded
+    if (activeLineIndex >= doc.lines.length) {
+      activeLineIndex = 0;
+    }
+
+    transcriptDeck.innerHTML = "";
+    doc.lines.forEach((line, index) => {
+      const lineBlock = document.createElement("article");
+      lineBlock.className = `line-block ${index === activeLineIndex ? "focused" : ""}`;
+      lineBlock.id = `line-node-${index}`;
+      lineBlock.setAttribute("tabindex", "0");
+      lineBlock.setAttribute("role", "article");
+      lineBlock.setAttribute("aria-label", `Line ${index + 1}: ${line.speaker}`);
+
+      const spkColor = (line.speaker === doc.speakerA.name) ? doc.speakerA.color : doc.speakerB.color;
+
+      // Header row
+      const header = document.createElement("div");
+      header.className = "line-header";
+      header.innerHTML = `
+        <span class="speaker-id" style="color: ${spkColor}">
+          <span class="speaker-dot" style="background: ${spkColor}"></span>
+          ${line.speaker}
+        </span>
+        <div class="line-metrics">
+          <span class="metric-badge disparity-pill">GAP: ${line.disparity}%</span>
+          <span class="metric-badge"><kbd>SPACE</kbd></span>
+        </div>
+      `;
+
+      // Surface line text
+      const surfaceText = document.createElement("p");
+      surfaceText.className = "surface-line";
+      surfaceText.textContent = `"${line.text}"`;
+
+      // Interlinear Canal (Between the lines)
+      const canal = document.createElement("div");
+      canal.className = `interlinear-canal ${isXRayMode || index === activeLineIndex ? "expanded" : ""}`;
+      canal.id = `canal-${index}`;
+
+      canal.innerHTML = buildCanalContent(line, index);
+
+      lineBlock.appendChild(header);
+      lineBlock.appendChild(surfaceText);
+      lineBlock.appendChild(canal);
+
+      // Keyboard focus click fallback
+      lineBlock.addEventListener("click", () => {
+        selectLine(index);
+      });
+
+      transcriptDeck.appendChild(lineBlock);
+    });
+
+    updateInspector();
+    updateWaveform();
+  }
+
+  function buildCanalContent(line, index) {
+    let html = "";
+    const noteKey = `${currentScenarioIdx}-${index}`;
+    const customNote = userNotes[noteKey];
+
+    // User note layer if exists
+    if (customNote) {
+      html += `
+        <div class="interlinear-layer layer-user-note">
+          <div class="layer-heading">
+            <span>Interlinear Margin Note</span>
+            <kbd>USER NOTE</kbd>
+          </div>
+          <div class="layer-body">${escapeHTML(customNote)}</div>
+        </div>
+      `;
+    }
+
+    // Lens 1 or 4: Subtext & Intent
+    if (activeLens === 1 || activeLens === 4) {
+      html += `
+        <div class="interlinear-layer layer-subtext">
+          <div class="layer-heading">
+            <span>Hidden Subtext Intent</span>
+            <kbd>LAYER 1</kbd>
+          </div>
+          <div class="layer-body subtext-emphasis">"${escapeHTML(line.subtext)}"</div>
+        </div>
+      `;
+    }
+
+    // Lens 2 or 4: Tactic
+    if (activeLens === 2 || activeLens === 4) {
+      html += `
+        <div class="interlinear-layer layer-tactic">
+          <div class="layer-heading">
+            <span>Psychological Leverage Tactic</span>
+            <kbd>LAYER 2</kbd>
+          </div>
+          <div class="layer-body"><strong>${escapeHTML(line.tactic)}</strong> — Calculated disparity index: ${line.disparity} points.</div>
+        </div>
+      `;
+    }
+
+    // Lens 3 or 4: Biometrics / Micro-cues
+    if (activeLens === 3 || activeLens === 4) {
+      html += `
+        <div class="interlinear-layer layer-micro">
+          <div class="layer-heading">
+            <span>Biometric Stress & Forensic Cues</span>
+            <kbd>LAYER 3</kbd>
+          </div>
+          <div class="layer-body font-mono" style="font-family:var(--font-mono); font-size:0.8rem;">
+            ${escapeHTML(line.micro)}
+          </div>
+        </div>
+      `;
+    }
+
+    return html;
+  }
+
+  function escapeHTML(str) {
+    if (!str) return "";
+    return str.replace(/[&<>'"]/g, 
+      tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+    );
+  }
+
+  function selectLine(index) {
+    const doc = getCurrentDoc();
+    if (index < 0) index = 0;
+    if (index >= doc.lines.length) index = doc.lines.length - 1;
+
+    activeLineIndex = index;
+    currentLineCounter.textContent = activeLineIndex + 1;
+
+    // Update focused styling
+    doc.lines.forEach((_, i) => {
+      const el = document.getElementById(`line-node-${i}`);
+      const canal = document.getElementById(`canal-${i}`);
+      if (el) {
+        if (i === activeLineIndex) {
+          el.classList.add("focused");
+          if (!isXRayMode && canal) {
+            canal.classList.add("expanded");
+          }
+          el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        } else {
+          el.classList.remove("focused");
+          if (!isXRayMode && canal) {
+            canal.classList.remove("expanded");
+          }
+        }
+      }
+    });
+
+    updateInspector();
+    updateWaveform();
+  }
+
+  function toggleCurrentCanal() {
+    const canal = document.getElementById(`canal-${activeLineIndex}`);
+    if (canal) {
+      canal.classList.toggle("expanded");
+    }
+  }
+
+  function toggleXRayAll() {
+    isXRayMode = !isXRayMode;
+    xrayStateLabel.textContent = isXRayMode ? "ACTIVE (ALL)" : "OFF";
+    btnToggleXRay.classList.toggle("active-mode", isXRayMode);
+
+    const doc = getCurrentDoc();
+    doc.lines.forEach((_, i) => {
+      const canal = document.getElementById(`canal-${i}`);
+      if (canal) {
+        if (isXRayMode || i === activeLineIndex) {
+          canal.classList.add("expanded");
+        } else {
+          canal.classList.remove("expanded");
+        }
+      }
+    });
+    flashKeyUI("X-RAY " + (isXRayMode ? "ON" : "OFF"));
+  }
+
+  function setLens(lensNum) {
+    activeLens = lensNum;
+    for (let i = 1; i <= 4; i++) {
+      const btn = document.getElementById(`lensBtn${i}`);
+      if (btn) {
+        btn.classList.toggle("selected", i === lensNum);
+        btn.setAttribute("aria-selected", i === lensNum);
+      }
+    }
+
+    const lensNames = {
+      1: "SUBTEXT INTENT",
+      2: "PSYCHOLOGICAL TACTICS",
+      3: "BIOMETRIC MICRO-CUES",
+      4: "ALL DOSSIER LAYERS"
+    };
+    footLens.textContent = lensNames[lensNum] || "CUSTOM";
+
+    // Refresh content inside canals
+    const doc = getCurrentDoc();
+    doc.lines.forEach((line, i) => {
+      const canal = document.getElementById(`canal-${i}`);
+      if (canal) {
+        canal.innerHTML = buildCanalContent(line, i);
+      }
+    });
+
+    flashKeyUI(`LENS [${lensNum}]`);
+  }
+
+  function cycleScenario() {
+    currentScenarioIdx = (currentScenarioIdx + 1) % SCENARIOS.length;
+    activeLineIndex = 0;
+    try {
+      localStorage.setItem("btl_scenario", currentScenarioIdx.toString());
+    } catch(e) {}
+    renderScenario();
+    flashKeyUI("DOSSIER SWITCH");
+  }
+
+  function toggleAutoPace() {
+    isAutoPacing = !isAutoPacing;
+    if (isAutoPacing) {
+      paceStateLabel.textContent = "PACING (3s)";
+      btnPlayPace.classList.add("active-mode");
+      autoPaceTimer = setInterval(() => {
+        const doc = getCurrentDoc();
+        let nextIndex = activeLineIndex + 1;
+        if (nextIndex >= doc.lines.length) {
+          nextIndex = 0;
+        }
+        selectLine(nextIndex);
+      }, 3200);
+      flashKeyUI("AUTO PACE ON");
+    } else {
+      paceStateLabel.textContent = "STOPPED";
+      btnPlayPace.classList.remove("active-mode");
+      if (autoPaceTimer) clearInterval(autoPaceTimer);
+      flashKeyUI("AUTO PACE OFF");
+    }
+  }
+
+  function updateInspector() {
+    const doc = getCurrentDoc();
+    const line = doc.lines[activeLineIndex];
+    if (!line) return;
+
+    inspectSpeaker.textContent = line.speaker.toUpperCase();
+    inspectSpeaker.style.color = (line.speaker === doc.speakerA.name) ? doc.speakerA.color : doc.speakerB.color;
+
+    tensionGaugeFill.style.width = `${line.disparity}%`;
+    tensionGaugeVal.textContent = `${line.disparity}%`;
+
+    sincerityGaugeFill.style.width = `${line.sincerity}%`;
+    sincerityGaugeVal.textContent = `${line.sincerity}%`;
+
+    inspectTacticBadge.textContent = line.tactic.toUpperCase();
+    inspectBioVector.textContent = line.micro;
+
+    // Calculate cumulative speaker aggression / leverage
+    let scoreA = 0;
+    let countA = 0;
+    let scoreB = 0;
+    let countB = 0;
+
+    doc.lines.forEach(l => {
+      if (l.speaker === doc.speakerA.name) {
+        scoreA += l.disparity;
+        countA++;
+      } else {
+        scoreB += l.disparity;
+        countB++;
+      }
+    });
+
+    const avgA = countA ? Math.round(scoreA / countA) : 50;
+    const avgB = countB ? Math.round(scoreB / countB) : 50;
+
+    spkAMetric.textContent = `TENSION DELTA: ${avgA}%`;
+    spkBMetric.textContent = `TENSION DELTA: ${avgB}%`;
+  }
+
+  function updateWaveform() {
+    if (!waveformCanvas) return;
+    const ctx = waveformCanvas.getContext("2d");
+    const dpr = window.devicePixelRatio || 1;
+    const rect = waveformCanvas.getBoundingClientRect();
+
+    waveformCanvas.width = rect.width * dpr;
+    waveformCanvas.height = rect.height * dpr;
+    ctx.scale(dpr, dpr);
+
+    const w = rect.width;
+    const h = rect.height;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Draw background grid lines
+    ctx.strokeStyle = "#1a1f2c";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.25); ctx.lineTo(w, h * 0.25);
+    ctx.moveTo(0, h * 0.5); ctx.lineTo(w, h * 0.5);
+    ctx.moveTo(0, h * 0.75); ctx.lineTo(w, h * 0.75);
+    ctx.stroke();
+
+    const doc = getCurrentDoc();
+    const count = doc.lines.length;
+    if (count <= 1) return;
+
+    const stepX = (w - 24) / (count - 1);
+    const points = doc.lines.map((l, i) => ({
+      x: 12 + i * stepX,
+      y: h - 12 - (l.disparity / 100) * (h - 24),
+      val: l.disparity
+    }));
+
+    // Draw gradient area under the curve
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, "rgba(251, 113, 133, 0.35)");
+    grad.addColorStop(1, "rgba(251, 113, 133, 0.0)");
+
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, h - 8);
+    points.forEach(pt => ctx.lineTo(pt.x, pt.y));
+    ctx.lineTo(points[points.length - 1].x, h - 8);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Draw curve line
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
+    for (let i = 1; i < points.length; i++) {
+      ctx.lineTo(points[i].x, points[i].y);
+    }
+    ctx.strokeStyle = "#fb7185";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Draw anchor points & highlight active line
+    points.forEach((pt, i) => {
+      ctx.beginPath();
+      const isActive = (i === activeLineIndex);
+      ctx.arc(pt.x, pt.y, isActive ? 5 : 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = isActive ? "#f59e0b" : "#38bdf8";
+      ctx.fill();
+
+      if (isActive) {
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Pulsing line cursor down
+        ctx.beginPath();
+        ctx.moveTo(pt.x, pt.y);
+        ctx.lineTo(pt.x, h);
+        ctx.strokeStyle = "rgba(245, 158, 11, 0.6)";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 2]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    });
+  }
+
+  /* --- MODAL CONTROLS --- */
+  function openHelpModal() {
+    helpModal.classList.add("open");
+    flashKeyUI("HELP [?]");
+  }
+
+  function closeHelpModal() {
+    helpModal.classList.remove("open");
+  }
+
+  function openNoteModal() {
+    noteTargetLineNum.textContent = activeLineIndex + 1;
+    const noteKey = `${currentScenarioIdx}-${activeLineIndex}`;
+    noteInput.value = userNotes[noteKey] || "";
+    noteModal.classList.add("open");
+    setTimeout(() => noteInput.focus(), 50);
+    flashKeyUI("NOTE [N]");
+  }
+
+  function closeNoteModal() {
+    noteModal.classList.remove("open");
+    transcriptDeck.focus();
+  }
+
+  function saveCustomNote() {
+    const val = noteInput.value.trim();
+    const noteKey = `${currentScenarioIdx}-${activeLineIndex}`;
+    if (val) {
+      userNotes[noteKey] = val;
+    } else {
+      delete userNotes[noteKey];
+    }
+    closeNoteModal();
+    renderScenario();
+    flashKeyUI("NOTE COMMITTED");
+  }
+
+  /* --- STRICT NO-MOUSE KEYBOARD ENGINE --- */
+  window.addEventListener("keydown", (e) => {
+    // If inside text input / textarea
+    const isEditingText = (document.activeElement === noteInput);
+
+    // Escape closes modals anywhere
+    if (e.key === "Escape") {
+      if (noteModal.classList.contains("open")) {
+        closeNoteModal();
+        e.preventDefault();
+        return;
+      }
+      if (helpModal.classList.contains("open")) {
+        closeHelpModal();
+        e.preventDefault();
+        return;
+      }
+    }
+
+    if (isEditingText) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        saveCustomNote();
+      }
+      return;
+    }
+
+    // Normal command mode shortcuts
+    switch (e.key) {
+      case "j":
+      case "J":
+      case "ArrowDown":
+        e.preventDefault();
+        selectLine(activeLineIndex + 1);
+        flashKeyUI(e.key.toUpperCase());
+        break;
+
+      case "k":
+      case "K":
+      case "ArrowUp":
+        e.preventDefault();
+        selectLine(activeLineIndex - 1);
+        flashKeyUI(e.key.toUpperCase());
+        break;
+
+      case " ":
+        e.preventDefault();
+        toggleCurrentCanal();
+        flashKeyUI("SPACE");
+        break;
+
+      case "x":
+      case "X":
+        e.preventDefault();
+        toggleXRayAll();
+        break;
+
+      case "1":
+      case "2":
+      case "3":
+      case "4":
+        e.preventDefault();
+        setLens(parseInt(e.key, 10));
+        break;
+
+      case "n":
+      case "N":
+        e.preventDefault();
+        openNoteModal();
+        break;
+
+      case "d":
+      case "D":
+        e.preventDefault();
+        cycleScenario();
+        break;
+
+      case "p":
+      case "P":
+        e.preventDefault();
+        toggleAutoPace();
+        break;
+
+      case "?":
+      case "h":
+      case "H":
+        e.preventDefault();
+        if (helpModal.classList.contains("open")) {
+          closeHelpModal();
+        } else {
+          openHelpModal();
+        }
+        break;
+
+      default:
+        // Flash unrecognized keys for feedback
+        if (e.key.length === 1 || e.key === "Tab" || e.key === "Home" || e.key === "End") {
+          flashKeyUI(e.key.toUpperCase());
+        }
+        break;
+    }
+  });
+
+  // Window resize handler for fluid canvas
+  window.addEventListener("resize", () => {
+    updateWaveform();
+  });
+
+  // Initial load
+  window.addEventListener("DOMContentLoaded", () => {
+    renderScenario();
+    flashKeyUI("READY");
+  });
+</script>
+</body>
+</html>

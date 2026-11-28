@@ -55,12 +55,40 @@
               "improve": "Fix the mobile layout so nothing overflows at 390px before you claim it is mobile-ready."
             }
           ]
+        },
+        {
+          "episode": 3,
+          "type": "mystery-box",
+          "theme": "Between the lines",
+          "title": "Between the Lines · Forensic Subtext & Interlinear Desk",
+          "pitch": "A keyboard-driven forensic reading workstation that reveals unspoken intent, psychological tactics, and subtext tension between the lines of high-stakes transcripts.",
+          "rank": 2,
+          "of": 4,
+          "total": 8.026666666666667,
+          "outcome": "survived the pressure test",
+          "feedback": [
+            {
+              "judge": "The Pragmatist",
+              "critique": "The theme is dead-on and the keyboard work is real — J/K, the lenses, the note insertion, the X-Ray toggle all actually function, and the keys are plastered everywhere like the box demanded. But strip away the polish and this is an annotated script reader, not a desk: every subtext line, tactic, and biometric is hardcoded, and the gauges and waveform are decoration computed from numbers the chef typed in, not from anything. I can't paste in my own transcript, so I've seen all three dossiers in ninety seconds and there's no reason to come back.",
+              "improve": "Let the user paste or import their own transcript and generate at least the line structure and notes from it — right now it's a fixed demo wearing a tool's clothes."
+            },
+            {
+              "judge": "The Craftsman",
+              "critique": "The interlinear canal literally opens the space between spoken lines and the keyboard HUD never lets you forget the secret ingredient; focus states, disparity waveform, and the clean single-column phone collapse show real restraint and craft. Three dossiers plus live gauges make it feel like a finished forensic desk rather than a one-trick demo. Tiny nit: the top key pills vanish a bit too aggressively on the narrowest width, but nothing breaks.",
+              "improve": "Persist user notes and the active lens across reloads the same way the scenario already does, so returning feels continuous instead of starting cold."
+            },
+            {
+              "judge": "The Maverick",
+              "critique": "You finally broke the productivity-app streak. This isn't another timeline orchestrator or decision journal; it is a literal reading of \"between the lines\" as an interlinear forensic space, and the keyboard HUD is not an afterthought—it is the interface. The X-Ray typography split and subtext canals deliver the surprise this season has been missing.",
+              "improve": "Let the user save or export their annotated dossier and custom interlinear notes so the forensic work persists beyond a single session."
+            }
+          ]
         }
       ]
     },
     "gemma": {
-      "status": "active",
-      "eliminatedIn": null,
+      "status": "eliminated",
+      "eliminatedIn": 3,
       "history": [
         {
           "episode": 1,
@@ -110,6 +138,34 @@
               "judge": "The Maverick",
               "critique": "This is a tidy little baking workbench, and I appreciate that you didn't hand me another pomodoro timer. But a baker's percentage calculator with a density chart is exactly the kind of polished utility I've seen a hundred times—it's competent, but it doesn't surprise me. You built a reliable tool, not a new recipe.",
               "improve": "Next time, lead with one genuinely unexpected interaction—like a hydration calculator that adjusts for ambient humidity, or a formula that suggests ingredient substitutions based on the density engine—rather than assembling three standard utilities."
+            }
+          ]
+        },
+        {
+          "episode": 3,
+          "type": "mystery-box",
+          "theme": "Between the lines",
+          "title": "Subtext — The Unspoken Journal",
+          "pitch": "A keyboard-only journal for recording the gap between what is said and what is meant.",
+          "rank": 4,
+          "of": 4,
+          "total": 7.386666666666667,
+          "outcome": "eliminated",
+          "feedback": [
+            {
+              "judge": "The Pragmatist",
+              "critique": "The idea is the best thing here — a public line with the private truth tucked between the ruled lines is a real, fresh take on 'between the lines,' and the keyboard engine genuinely works for navigating and switching fields. But I tried to write a sentence and hit a wall: Space is bound to 'reveal all' and returns before text input, so you cannot type a space character in your own journal entry — that alone kills it as a tool. On top of that, editing is append-and-backspace only; you can't put the cursor mid-sentence, so fixing a typo means deleting to it, which no one will tolerate twice.",
+              "improve": "Fix the input model before anything else: let Space type a space inside an entry (move 'reveal all' to a different key or a modifier), and add left/right cursor movement so people can edit the middle of a line instead of only appending."
+            },
+            {
+              "judge": "The Craftsman",
+              "critique": "The public/private pairing with subtext living between ruled lines is a clean, literal take on the theme, and the custom keyboard engine with an always-visible legend fully owns the no-mouse rule. Paper-like palette, active margin bar, blinking cursor, and dim-then-reveal private lines show real restraint; phone width holds up without overflow. It is a focused journal rather than a daily driver, but the concept is sharp and the plating is careful.",
+              "improve": "Add a non-destructive way to clear or confirm delete, and let long lines wrap or scroll inside an entry so multi-sentence thoughts do not feel cramped."
+            },
+            {
+              "judge": "The Maverick",
+              "critique": "Subtext nails the metaphor: the private confession literally sits between the ruled lines, so the theme is visible without explanation. The keyboard-only engine respects the secret ingredient and shows its keys, but it is a fragile kind of keyboard-only—there is no way to fix a typo in the middle of a sentence, only append or erase from the end. It is a flawed surprise in a season that could use more of them, but right now it feels more like a sketch than a journal.",
+              "improve": ""
             }
           ]
         }
@@ -220,6 +276,34 @@
           "total": 0,
           "outcome": "survived the pressure test",
           "feedback": []
+        },
+        {
+          "episode": 3,
+          "type": "mystery-box",
+          "theme": "Between the lines",
+          "title": "Interline — Subtext Mapper",
+          "pitch": "A keyboard-first subtext mapper for writers and actors who need to see what a scene is really saying between the lines.",
+          "rank": 1,
+          "of": 4,
+          "total": 8.4,
+          "outcome": "won",
+          "feedback": [
+            {
+              "judge": "The Pragmatist",
+              "critique": "The theme is nailed — the gaps literally sit between the lines, and the keyboard-only contract is honored cleanly with keys always on screen. But this is a demo, not a tool: the scene is fixed, so a writer can't put their own dialogue in, and the 'live reading' is just counting tags and picking canned sentences, which is a bit of a magic trick once you notice it. I'd open it once, enjoy the tagging, and never come back because there's nothing of mine in it.",
+              "improve": "Let the user paste or type their own scene and tag its gaps — the fixed diner scene is a great tutorial, but without editable input the whole thing is a one-time demo."
+            },
+            {
+              "judge": "The Craftsman",
+              "critique": "This is a restrained, paper-warm tool that makes the gaps the hero—exactly the right plating for “between the lines.” Keyboard-only navigation with a persistent keybar, live reading that actually rewrites itself from the tag counts, and a phone layout that still breathes all feel finished rather than demo-ish. The six currents and pulse bars give the tagging real consequence instead of just pretty pills.",
+              "improve": "Let the user paste or load their own short scene so the mapper outlives the single diner demo and becomes something a writer would actually reopen."
+            },
+            {
+              "judge": "The Maverick",
+              "critique": "The chef stopped treating dialogue as the main course and made the silence between lines the dish. That's a surprise I haven't seen on this counter yet, and the keyboard-first execution respects the secret ingredient without making it feel like homework. It's polished enough to serve, though it's currently a tasting menu with only one course.",
+              "improve": "Let writers paste their own scenes instead of locking them into 'The Walk'; a tool that only analyzes one diner argument is a demo, not a kitchen."
+            }
+          ]
         }
       ]
     },
@@ -265,6 +349,29 @@
               "judge": "The Craftsman",
               "critique": "The list breathes, the phone layout doesn't fight you, hover actions yield cleanly to always-visible controls at narrow width, and the seeded decisions mean I never land on empty chrome—restraint that actually impresses. Light/dark, focus rings, empty state, toasts, and escape-to-close are all present and correct. The clarity number is theater (sentiment weighting on free text), but the six-lens journal itself is honest and complete.",
               "improve": "Replace the fake sentiment-weighted clarity score with something that surfaces real tension or agreement across the six written perspectives, or drop the score entirely and let the lenses speak."
+            }
+          ]
+        },
+        {
+          "episode": 3,
+          "type": "mystery-box",
+          "theme": "Between the lines",
+          "title": "Subtext — Between the Lines Writer",
+          "pitch": "Subtext: a keyboard-only dual-stream writer where every surface line hides a subtext line between the lines, for writers who need to hold what they say and what they mean together.",
+          "rank": 3,
+          "of": 4,
+          "total": 7.76,
+          "outcome": "safe",
+          "feedback": [
+            {
+              "judge": "The Pragmatist",
+              "critique": "The metaphor is the best part — surface and subtext stacked literally between the lines is a clean, honest read on the theme, and the seeded imposter-syndrome essay lands you in a real document instead of a blank shell. But as a writing tool it fights the writer: Enter is hijacked to spawn a new line pair, so you can't type a paragraph break without discovering Shift+Enter on your own, and the hint bar never tells you. The '?'",
+              "improve": "Make Enter insert a newline and move 'new line pair' to Shift+Enter (or Ctrl+Enter), then update the hint bar to show both — and make '?' work while typing, since that's the only way a keyboard-only user can reach the toggle."
+            },
+            {
+              "judge": "The Craftsman",
+              "critique": "The dual-stream metaphor lands cleanly: surface and subtext sit literally between the lines, seeded with a sharp imposter-syndrome essay that makes the tension feel real instead of empty. Keyboard navigation is first-class—arrows, Tab, Enter, Backspace all work as advertised, the persistent hint bar stays readable at phone width, and dark mode plus auto-resize keep the plating tight. Minor friction remains around focus recovery after Esc and the fact that the Shortcuts toggle still wants a click, but the core loop is honest and usable.",
+              "improve": "Make the entire hint bar keyboard-only (focusable toggle, Esc collapses it cleanly) and add a visible caret/focus ring so the active stream is unmistakable without hunting."
             }
           ]
         }
@@ -322,12 +429,18 @@
       "ingredient": null,
       "winner": "nemotron",
       "eliminated": "gpt-oss"
+    },
+    {
+      "number": 3,
+      "date": "2026-11-28",
+      "type": "mystery-box",
+      "theme": "Between the lines",
+      "ingredient": "keyboard",
+      "winner": "ernie",
+      "eliminated": "gemma"
     }
   ],
-  "immune": "nemotron",
-  "nextTheme": {
-    "theme": "Between the lines",
-    "chosenBy": "nemotron"
-  },
+  "immune": "ernie",
+  "nextTheme": null,
   "champion": null
 }
