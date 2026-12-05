@@ -83,6 +83,18 @@
               "improve": "Let the user save or export their annotated dossier and custom interlinear notes so the forensic work persists beyond a single session."
             }
           ]
+        },
+        {
+          "episode": 4,
+          "type": "invention",
+          "theme": null,
+          "title": "No dish",
+          "pitch": "Forfeited. The dish was cut off at the 32000-token output limit before </html>. Raise this chef's maxTokens.",
+          "rank": 2,
+          "of": 3,
+          "total": 0,
+          "outcome": "survived the pressure test",
+          "feedback": []
         }
       ]
     },
@@ -304,12 +316,40 @@
               "improve": "Let writers paste their own scenes instead of locking them into 'The Walk'; a tool that only analyzes one diner argument is a demo, not a kitchen."
             }
           ]
+        },
+        {
+          "episode": 4,
+          "type": "invention",
+          "theme": null,
+          "title": "Cadence — Read-Aloud Rehearsal Studio",
+          "pitch": "Cadence is a read-aloud rehearsal studio for anyone giving a speech, toast, or pitch: paste your words, spot tongue-twisters and filler, and rehearse on an auto-scrolling prompter that paces itself to your speaking speed.",
+          "rank": 1,
+          "of": 3,
+          "total": 8.346666666666668,
+          "outcome": "won",
+          "feedback": [
+            {
+              "judge": "The Pragmatist",
+              "critique": "This is the first dish in a while where the thing on the plate matches the speech — the script persists, the time estimate is real arithmetic, and the prompter actually scrolls at words ÷ wpm instead of faking it. A person with a toast to give on Saturday would genuinely reopen this, which is more than I can say for most of what crosses this counter. My one real gripe: the legend advertises 'pause punctuation' but punctuation is only tinted gray — the scroll never slows at a comma or a period, so the prompter runs at a flat clip through the exact beats where a speaker needs air.",
+              "improve": "Make the prompter honor the punctuation it already colors — insert a real fractional pause at commas and full stops in the scroll timeline, so the pace-keeping is honest about the thing the legend promises."
+            },
+            {
+              "judge": "The Craftsman",
+              "critique": "A complete, honest rehearsal tool: paste real words, get transparent syllable/Flesch/filler flags, then a dark prompter that actually paces to your WPM with a gold playhead and keyboard controls. The warm paper-and-stage pairing, local save, empty states, and phone layout all feel finished rather than demoed; the only soft edge is that the scroll is pure time-based rather than word-timed, so very uneven phrasing can drift slightly off the highlight.",
+              "improve": "Drive the playhead and scroll from cumulative word durations (with slight pauses on punctuation) instead of uniform scroll speed so the highlight lands on the word you should be saying."
+            },
+            {
+              "judge": "The Maverick",
+              "critique": "I’m tired of to-do lists and timers, so I’m glad this isn’t one. Cadence is built for the nerve-wracking moment before a toast or pitch, and the math is transparent instead of pretending to be magic. It’s a complete, focused tool, though its real surprise is the occasion it serves rather than any radical new mechanism.",
+              "improve": "Let the chef record the user’s voice and sync the prompter to actual recorded pacing instead of a fixed words-per-minute slider."
+            }
+          ]
         }
       ]
     },
     "nemotron": {
-      "status": "active",
-      "eliminatedIn": null,
+      "status": "eliminated",
+      "eliminatedIn": 4,
       "history": [
         {
           "episode": 1,
@@ -374,6 +414,18 @@
               "improve": "Make the entire hint bar keyboard-only (focusable toggle, Esc collapses it cleanly) and add a visible caret/focus ring so the active stream is unmistakable without hunting."
             }
           ]
+        },
+        {
+          "episode": 4,
+          "type": "invention",
+          "theme": null,
+          "title": "No dish",
+          "pitch": "Forfeited. The dish was cut off at the 16000-token output limit before </html>. Raise this chef's maxTokens.",
+          "rank": 3,
+          "of": 3,
+          "total": 0,
+          "outcome": "eliminated",
+          "feedback": []
         }
       ]
     },
@@ -438,6 +490,15 @@
       "ingredient": "keyboard",
       "winner": "ernie",
       "eliminated": "gemma"
+    },
+    {
+      "number": 4,
+      "date": "2026-12-05",
+      "type": "invention",
+      "theme": null,
+      "ingredient": null,
+      "winner": "ernie",
+      "eliminated": "nemotron"
     }
   ],
   "immune": "ernie",

@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chroma — Color Palette Builder</title>
+  <meta name="description" content="A lightweight color palette generator for designers and developers to create harmonious color schemes from a single base color.">
+  <style>
+    :root {
+      --bg: #0d0d0f;
+      --bg-elevated: #16161a;
+      --fg: #f0f0f3;
+      --fg-muted: #8a8a94;
+      --accent: #e8c547;
+      --accent-dim: #c9a83a;
+      --border: #2a2a30;
+      --card: #1a1a1f;
+      --shadow: rgba(0,0,0,0.4);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --transition: 180ms ease;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #fafafa;
+        --bg-elevated: #ffffff;
+        --fg: #141416;
+        --fg-muted: #6b6b76;
+        --accent: #b8860b;
+        --accent-dim: #9a7009;
+        --border: #e4e4e8;
+        --card: #ffffff;
+        --shadow: rgba(0,0,0,0.08);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+
+    .app {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 520px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 16px 32px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      font-size: clamp(28px, 6vw, 36px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--fg) 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      color: var(--fg-muted);
+      font-size: 14px;
+      margin-top: 6px;
+      font-weight: 400;
+    }
+
+    /* Base color picker section */
+    .base-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 24px var(--shadow);
+    }
+
+    .base-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fg-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .base-color-value {
+      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Mono', monospace;
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    .picker-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .color-picker {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 64px;
+      height: 64px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      background: none;
+      padding: 0;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px var(--shadow), inset 0 0 0 1px var(--border);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    .color-picker:hover { transform: scale(1.03); box-shadow: 0 4px 16px var(--shadow), inset 0 0 0 1px var(--border); }
+    .color-picker:focus { outline: none; box-shadow: 0 0 0 3px var(--accent), 0 4px 16px var(--shadow); }
+    .color-picker::-webkit-color-swatch-wrapper { padding: 0; }
+    .color-picker::-webkit-color-swatch { border: none; border-radius: 10px; }
+    .color-picker::-moz-color-swatch { border: none; border-radius: 10px; }
+
+    .base-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .base-swatch {
+      width: 100%;
+      aspect-ratio: 4 / 1;
+      border-radius: 10px;
+      background: var(--base-color, #6366f1);
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1), 0 2px 8px var(--shadow);
+      margin-bottom: 10px;
+    }
+
+    .base-values {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Mono', monospace;
+      font-size: 12px;
+    }
+
+    .value-chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .value-chip:hover { background: var(--bg-elevated); border-color: var(--accent); }
+    .value-label { color: var(--fg-muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .value-code { color: var(--fg); font-weight: 500; }
+
+    /* Harmony selector */
+    .harmony-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 24px var(--shadow);
+    }
+
+    .harmony-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fg-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+
+    .harmony-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .harmony-tab {
+      padding: 10px 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--fg);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .harmony-tab:hover { border-color: var(--accent); background: var(--bg-elevated); }
+    .harmony-tab.active {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .harmony-tab:focus { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent); }
+
+    /* Palette grid */
+    .palette-section {
+      flex: 1;
+      min-height: 0;
+    }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 480px) {
+      .palette-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .swatch {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      position: relative;
+      box-shadow: 0 2px 12px var(--shadow);
+    }
+
+    .swatch:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px var(--shadow);
+      border-color: var(--accent);
+    }
+
+    .swatch:focus { outline: none; box-shadow: 0 0 0 3px var(--accent), 0 8px 28px var(--shadow); }
+    .swatch:active { transform: translateY(0) scale(0.98); }
+
+    .swatch-color {
+      aspect-ratio: 1;
+      background: var(--swatch-color);
+      position: relative;
+    }
+
+    .swatch-color::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.15) 100%);
+      pointer-events: none;
+    }
+
+    .swatch-base-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(0,0,0,0.7);
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      backdrop-filter: blur(4px);
+    }
+
+    .swatch-info {
+      padding: 14px;
+    }
+
+    .swatch-hex {
+      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Mono', monospace;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--fg);
+      margin-bottom: 4px;
+      word-break: break-all;
+    }
+
+    .swatch-hsl {
+      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Mono', monospace;
+      font-size: 11px;
+      color: var(--fg-muted);
+      word-break: break-all;
+    }
+
+    .copy-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--fg);
+      box-shadow: 0 12px 40px var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 250ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease;
+      z-index: 1000;
+    }
+
+    .copy-toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .copy-toast::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 10px;
+      height: 10px;
+      background: var(--card);
+      border-left: 1px solid var(--border);
+      border-top: 1px solid var(--border);
+      rotate: 45deg;
+    }
+
+    /* Empty state (shouldn't show due to preload) */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--fg-muted);
+    }
+
+    .empty-state svg { width: 48px; height: 48px; margin-bottom: 12px; opacity: 0.5; }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* High contrast mode adjustments */
+    @media (prefers-contrast: high) {
+      :root {
+        --border: currentColor;
+        --shadow: transparent;
+      }
+      .color-picker, .harmony-tab, .swatch { border-width: 2px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Chroma</h1>
+      <p class="subtitle">Build harmonious palettes from a single color</p>
+    </header>
+
+    <section class="base-section" aria-label="Base color selection">
+      <div class="base-label">
+        <span>Base Color</span>
+        <span class="base-color-value" id="baseColorValue">#6366F1</span>
+      </div>
+      <div class="picker-wrapper">
+        <input type="color" class="color-picker" id="baseColorPicker" value="#6366f1" aria-label="Pick base color" data-jscolor="">
+        <div class="base-info">
+          <div class="base-swatch" id="baseSwatch" style="--base-color: #6366f1;"></div>
+          <div class="base-values" id="baseValues"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="harmony-section" aria-label="Harmony type selection">
+      <p class="harmony-label">Harmony</p>
+      <div class="harmony-tabs" id="harmonyTabs" role="tablist" aria-label="Color harmony types"></div>
+    </section>
+
+    <section class="palette-section" aria-label="Generated palette">
+      <div class="palette-grid" id="paletteGrid" role="list" aria-label="Color swatches"></div>
+    </section>
+  </div>
+
+  <div class="copy-toast" id="copyToast" role="status" aria-live="polite"></div>
+
+  <script>
+    // ============================================
+    // Color utilities
+    // ============================================
+    const Color = {
+      // Parse hex to RGB {r,g,b} 0-255
+      parseHex(hex) {
+        const clean = hex.replace('#', '');
+        const bigint = parseInt(clean.length === 3
+          ? clean.split('').map(c => c + c).join('')
+          : clean, 16);
+        return {
+          r: (bigint >> 16) & 255,
+          g: (bigint >> 8) & 255,
+          b: bigint & 255
+        };
+      },
+
+      // RGB to hex
+      toHex(r, g, b) {
+        return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+      },
+
+      // RGB to HSL (h 0-360, s/l 0-100)
+      toHSL(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        let h = 0, s = 0, l = (max + min) / 2;
+        const d = max - min;
+        if (d !== 0) {
+          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          switch (max) {
+            case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+            case g: h = (b - r) / d + 2; break;
+            case b: h = (r - g) / d + 4; break;
+          }
+          h *= 60;
+        }
+        return { h: Math.round(h), s: Math.round(s * 100), l: Math.round(l * 100) };
+      },
+
+      // HSL to RGB
+      fromHSL(h, s, l) {
+        s /= 100; l /= 100;
+        const k = n => (n + h / 30) % 12;
+        const a = s * Math.min(l, 1 - l);
+        const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+        return { r: Math.round(255 * f(0)), g: Math.round(255 * f(8)), b: Math.round(255 * f(4)) };
+      },
+
+      // Format HSL string
+      formatHSL(h, s, l) {
+        return `hsl(${h}, ${s}%, ${l}%)`;
+      },
+
+      // Get luminance for contrast
+      luminance(r, g, b) {
+        const a = [r, g, b].map(v => {
+          v /= 255;
+          return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
+      },
+
+      // Contrast ratio
+      contrast(rgb1, rgb2) {
+        const l1 = this.luminance(rgb1.r, rgb1.g, rgb1.b);
+        const l2 = this.luminance(rgb2.r, rgb2.g, rgb2.b);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      },
+
+      // Best text color (black or white)
+      textColor(r, g, b) {
+        return this.luminance(r, g, b) > 0.179 ? '#000' : '#fff';
+      }
+    };
+
+    // ============================================
+    // Harmony generators
+    // ============================================
+    const Harmonies = {
+      // Returns array of 5 hex colors (excluding base)
+      analogous(baseHSL) {
+        const { h, s, l } = baseHSL;
+        const offsets = [-60, -30, 30, 60, 90];
+        return offsets.map(o => {
+          const nh = (h + o + 360) % 360;
+          const rgb = Color.fromHSL(nh, s, l);
+          return Color.toHex(rgb.r, rgb.g, rgb.b);
+        });
+      },
+
+      complementary(baseHSL) {
+        const { h, s, l } = baseHSL;
+        const compH = (h + 180) % 360;
+        const results = [];
+        // Split complementary variations
+        const offsets = [0, 30, -30, 60, -60];
+        offsets.forEach((o, i) => {
+          const nh = (compH + o + 360) % 360;
+          const ns = Math.max(10, Math.min(95, s + (i - 2) * 10));
+          const nl = Math.max(15, Math.min(90, l + (i % 2 === 0 ? 10 : -10)));
+          const rgb = Color.fromHSL(nh, ns, nl);
+          results.push(Color.toHex(rgb.r, rgb.g, rgb.b));
+        });
+        return results;
+      },
+
+      triadic(baseHSL) {
+        const { h, s, l } = baseHSL;
+        const results = [];
+        [120, 240].forEach((offset, i) => {
+          const nh = (h + offset) % 360;
+          // Two variations per triad point
+          [0, 1].forEach((v, j) => {
+            const ns = Math.max(15, Math.min(95, s + (j === 0 ? -15 : 15)));
+            const nl = Math.max(20, Math.min(85, l + (i === 0 ? 10 : -10)));
+            const rgb = Color.fromHSL(nh, ns, nl);
+            results.push(Color.toHex(rgb.r, rgb.g, rgb.b));
+          });
+        });
+        // Fifth color - accent from base
+        const rgb = Color.fromHSL(h, Math.min(95, s + 20), Math.max(20, l - 15));
+        results.push(Color.toHex(rgb.r, rgb.g, rgb.b));
+        return results;
+      },
+
+      tetradic(baseHSL) {
+        const { h, s, l } = baseHSL;
+        const results = [];
+        [90, 180, 270].forEach((offset, i) => {
+          const nh = (h + offset) % 360;
+          [0, 1].forEach((v, j) => {
+            if (results.length >= 5) return;
+            const ns = Math.max(15, Math.min(95, s + (j === 0 ? -10 : 10)));
+            const nl = Math.max(20, Math.min(85, l + (i % 2 === 0 ? 5 : -5)));
+            const rgb = Color.fromHSL(nh, ns, nl);
+            results.push(Color.toHex(rgb.r, rgb.g, rgb.b));
+          });
+        });
+        return results.slice(0, 5);
+      },
+
+      monochromatic(baseHSL) {
+        const { h, s, l } = baseHSL;
+        const lightnesses = [95, 75, 55, 35, 15];
+        return lightnesses.map(nl => {
+          const ns = Math.max(5, Math.min(95, s + (nl > 50 ? -20 : 20)));
+          const rgb = Color.fromHSL(h, ns, nl);
+          return Color.toHex(rgb.r, rgb.g, rgb.b);
+        });
+      },
+
+      'split-complementary'(baseHSL) {
+        const { h, s, l } = baseHSL;
+        const compH = (h + 180) % 360;
+        const results = [];
+        [-30, 30, 90, -90, 150].forEach((offset, i) => {
+          const nh = (compH + offset + 360) % 360;
+          const ns = Math.max(15, Math.min(95, s + (i % 3 - 1) * 10));
+          const nl = Math.max(20, Math.min(85, l + (i < 2 ? 10 : -10)));
+          const rgb = Color.fromHSL(nh, ns, nl);
+          results.push(Color.toHex(rgb.r, rgb.g, rgb.b));
+        });
+        return results;
+      },
+
+      'warm-cool'(baseHSL) {
+        const { h, s, l } = baseHSL;
+        const isWarm = h < 60 || h > 300 || (h > 180 && h < 270);
+        const results = [];
+        const targetHue = isWarm ? 220 : 30; // Opposite temperature
+        for (let i = 0; i < 5; i++) {
+          const nh = (targetHue + (i - 2) * 25 + 360) % 360;
+          const ns = Math.max(15, Math.min(85, s + (i - 2) * 8));
+          const nl = Math.max(20, Math.min(85, l + (i % 2 === 0 ? 15 : -15)));
+          const rgb = Color.fromHSL(nh, ns, nl);
+          results.push(Color.toHex(rgb.r, rgb.g, rgb.b));
+        }
+        return results;
+      }
+    };
+
+    // ============================================
+    // State
+    // ============================================
+    const state = {
+      baseColor: '#6366f1',
+      harmony: 'analogous',
+      palette: []
+    };
+
+    // ============================================
+    // DOM Elements
+    // ============================================
+    const els = {
+      baseColorPicker: document.getElementById('baseColorPicker'),
+      baseColorValue: document.getElementById('baseColorValue'),
+      baseSwatch: document.getElementById('baseSwatch'),
+      baseValues: document.getElementById('baseValues'),
+      harmonyTabs: document.getElementById('harmonyTabs'),
+      paletteGrid: document.getElementById('paletteGrid'),
+      copyToast: document.getElementById('copyToast')
+    };
+
+    // ============================================
+    // Storage (with fallback)
+    // ============================================
+    const Storage = {
+      get(key) {
+        try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+      },
+      set(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+      }
+    };
+
+    // ============================================
+    // Toast notification
+    // ============================================
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = els.copyToast;
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    // ============================================
+    // Copy to clipboard
+    // ============================================
+    async function copyToClipboard(text, label) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(`Copied ${label}`);
+      } catch {
+        // Fallback
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast(`Copied ${label}`); } catch {}
+        document.body.removeChild(ta);
+      }
+    }
+
+    // ============================================
+    // Render functions
+    // ============================================
+    function renderBase() {
+      const hex = state.baseColor.toUpperCase();
+      const rgb = Color.parseHex(hex);
+      const hsl = Color.toHSL(rgb.r, rgb.g, rgb.b);
+
+      els.baseColorValue.textContent = hex;
+      els.baseSwatch.style.setProperty('--base-color', hex);
+
+      els.baseValues.innerHTML = `
+        <div class="value-chip" data-copy="${hex}" title="Click to copy HEX">
+          <span class="value-label">Hex</span>
+          <span class="value-code">${hex}</span>
+        </div>
+        <div class="value-chip" data-copy="${Color.formatHSL(hsl.h, hsl.s, hsl.l)}" title="Click to copy HSL">
+          <span class="value-label">HSL</span>
+          <span class="value-code">${hsl.h}° ${hsl.s}% ${hsl.l}%</span>
+        </div>
+      `;
+
+      // Add click handlers for base values
+      els.baseValues.querySelectorAll('.value-chip').forEach(chip => {
+        chip.addEventListener('click', () => copyToClipboard(chip.dataset.copy, chip.querySelector('.value-label').textContent.toLowerCase()));
+        chip.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chip.click(); } });
+        chip.setAttribute('tabindex', '0');
+        chip.setAttribute('role', 'button');
+      });
+    }
+
+    function renderHarmonyTabs() {
+      const harmonies = Object.keys(Harmonies);
+      els.harmonyTabs.innerHTML = harmonies.map((name, i) => `
+        <button class="harmony-tab ${name === state.harmony ? 'active' : ''}"
+                role="tab"
+                aria-selected="${name === state.harmony}"
+                aria-controls="panel-${name}"
+                id="tab-${name}"
+                data-harmony="${name}"
+                tabindex="${name === state.harmony ? '0' : '-1'}">
+          ${name.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ')}
+        </button>
+      `).join('');
+
+      els.harmonyTabs.querySelectorAll('.harmony-tab').forEach(btn => {
+        btn.addEventListener('click', () => setHarmony(btn.dataset.harmony));
+        btn.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); btn.click(); }
+        });
+      });
+    }
+
+    function renderPalette() {
+      const baseRGB = Color.parseHex(state.baseColor);
+      const baseHSL = Color.toHSL(baseRGB.r, baseRGB.g, baseRGB.b);
+      const generator = Harmonies[state.harmony];
+      state.palette = generator ? generator(baseHSL) : [];
+
+      els.paletteGrid.innerHTML = state.palette.map((hex, i) => {
+        const rgb = Color.parseHex(hex);
+        const hsl = Color.toHSL(rgb.r, rgb.g, rgb.b);
+        const textColor = Color.textColor(rgb.r, rgb.g, rgb.b);
+        const isBase = false; // Base is separate now
+        return `
+          <article class="swatch" role="listitem" tabindex="0" data-hex="${hex}" data-hsl="${Color.formatHSL(hsl.h, hsl.s, hsl.l)}" style="--swatch-color: ${hex};" aria-label="${hex}, ${hsl.h}° ${hsl.s}% ${hsl.l}%">
+            <div class="swatch-color"></div>
+            <div class="swatch-info">
+              <div class="swatch-hex" style="color: ${textColor};">${hex.toUpperCase()}</div>
+              <div class="swatch-hsl" style="color: ${textColor};">${hsl.h}° ${hsl.s}% ${hsl.l}%</div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // Add click/keyboard handlers
+      els.paletteGrid.querySelectorAll('.swatch').forEach(swatch => {
+        const activate = () => {
+          const hex = swatch.dataset.hex;
+          const hsl = swatch.dataset.hsl;
+          copyToClipboard(hex, 'hex');
+          // Also store last copied for potential double-copy UX
+          swatch.dataset.lastCopied = 'hex';
+        };
+        swatch.addEventListener('click', activate);
+        swatch.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); }
+        });
+
+        // Right-click / long press for HSL copy (context menu)
+        swatch.addEventListener('contextmenu', e => {
+          e.preventDefault();
+          copyToClipboard(swatch.dataset.hsl, 'hsl');
+        });
+      });
+    }
+
+    function renderAll() {
+      renderBase();
+      renderHarmonyTabs();
+      renderPalette();
+    }
+
+    // ============================================
+    // Actions
+    // ============================================
+    function setBaseColor(hex) {
+      state.baseColor = hex.toLowerCase();
+      Storage.set('chroma-base', state.baseColor);
+      renderAll();
+    }
+
+    function setHarmony(name) {
+      state.harmony = name;
+      Storage.set('chroma-harmony', state.harmony);
+      renderHarmonyTabs();
+      renderPalette();
+    }
+
+    // ============================================
+    // Init
+    // ============================================
+    function init() {
+      // Load saved state
+      const savedBase = Storage.get('chroma-base');
+      const savedHarmony = Storage.get('chroma-harmony');
+      if (savedBase) state.baseColor = savedBase;
+      if (savedHarmony && Harmonies[savedHarmony]) state.harmony = savedHarmony;
+
+      // Sync picker
+      els.baseColorPicker.value = state.baseColor;
+
+      // Event listeners
+      els.baseColorPicker.addEventListener('input', e => setBaseColor(e.target.value));
+      els.baseColorPicker.addEventListener('change', e => setBaseColor(e.target.value));
+
+      // Initial render
+      renderAll();
+    }
+
+    // Start
+    init();
+  </script>
+</body>
+</html>

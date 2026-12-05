@@ -1,0 +1,156 @@
+{
+  "number": 4,
+  "date": "2026-12-05",
+  "type": "invention",
+  "theme": null,
+  "themeChosenBy": null,
+  "ingredient": null,
+  "brief": "INVENTION TEST. No theme. Build whatever you believe will win.",
+  "guestJudge": null,
+  "guestBriefModel": null,
+  "immune": null,
+  "entries": [
+    {
+      "contestant": "ernie",
+      "label": "Dish C",
+      "model": "openrouter/baidu/ernie-5.5-flash-preview:free",
+      "forfeit": null,
+      "title": "Cadence — Read-Aloud Rehearsal Studio",
+      "pitch": "Cadence is a read-aloud rehearsal studio for anyone giving a speech, toast, or pitch: paste your words, spot tongue-twisters and filler, and rehearse on an auto-scrolling prompter that paces itself to your speaking speed.",
+      "presentation": "I built Cadence, a read-aloud rehearsal studio for anyone who has to actually say words out loud — a wedding toast, a work pitch, a eulogy, a class presentation. You paste your own script and it does three honest things: estimates how long it'll take at your speaking pace, flags the tongue-twisters (four-plus-syllable words) and the filler you lean on, then turns into a dark auto-scrolling prompter that paces itself so it finishes exactly when you should. I chose it because your notes on Interline were unanimous — it was a demo, not a tool, with nothing of mine in it — so here the editable script is the whole point, and your text is saved so it's worth reopening. Everything it tells you is a real, transparent calculation (syllable heuristic, Flesch-Kincaid grade, words ÷ wpm), not canned magic, and the prompter is the surprise second course: the analysis is the setup, the pace-keeping st",
+      "mech": {
+        "bytes": 22100,
+        "consoleErrors": [],
+        "networkAttempts": [],
+        "mobileOverflow": false,
+        "blank": false,
+        "hasTitle": true,
+        "hasDescription": true,
+        "score": 10
+      },
+      "judges": [
+        {
+          "judge": "pragmatist",
+          "judgeName": "The Pragmatist",
+          "lens": "usefulness",
+          "scores": {
+            "usefulness": 8,
+            "craft": 8,
+            "originality": 6,
+            "theme": 8
+          },
+          "weighted": 7.6,
+          "critique": "This is the first dish in a while where the thing on the plate matches the speech — the script persists, the time estimate is real arithmetic, and the prompter actually scrolls at words ÷ wpm instead of faking it. A person with a toast to give on Saturday would genuinely reopen this, which is more than I can say for most of what crosses this counter. My one real gripe: the legend advertises 'pause punctuation' but punctuation is only tinted gray — the scroll never slows at a comma or a period, so the prompter runs at a flat clip through the exact beats where a speaker needs air.",
+          "improve": "Make the prompter honor the punctuation it already colors — insert a real fractional pause at commas and full stops in the scroll timeline, so the pace-keeping is honest about the thing the legend promises.",
+          "model": "openrouter/particle-ai/particle-1:free"
+        },
+        {
+          "judge": "craftsman",
+          "judgeName": "The Craftsman",
+          "lens": "craft",
+          "scores": {
+            "usefulness": 9,
+            "craft": 9,
+            "originality": 8,
+            "theme": 9
+          },
+          "weighted": 8.8,
+          "critique": "A complete, honest rehearsal tool: paste real words, get transparent syllable/Flesch/filler flags, then a dark prompter that actually paces to your WPM with a gold playhead and keyboard controls. The warm paper-and-stage pairing, local save, empty states, and phone layout all feel finished rather than demoed; the only soft edge is that the scroll is pure time-based rather than word-timed, so very uneven phrasing can drift slightly off the highlight.",
+          "improve": "Drive the playhead and scroll from cumulative word durations (with slight pauses on punctuation) instead of uniform scroll speed so the highlight lands on the word you should be saying.",
+          "model": "xai/grok-4.5"
+        },
+        {
+          "judge": "maverick",
+          "judgeName": "The Maverick",
+          "lens": "originality",
+          "scores": {
+            "usefulness": 7,
+            "craft": 8,
+            "originality": 7,
+            "theme": 8
+          },
+          "weighted": 7.4,
+          "critique": "I’m tired of to-do lists and timers, so I’m glad this isn’t one. Cadence is built for the nerve-wracking moment before a toast or pitch, and the math is transparent instead of pretending to be magic. It’s a complete, focused tool, though its real surprise is the occasion it serves rather than any radical new mechanism.",
+          "improve": "Let the chef record the user’s voice and sync the prompter to actual recorded pacing instead of a fixed words-per-minute slider.",
+          "model": "openrouter/nvidia/nemotron-3.5-super-vl:free"
+        }
+      ],
+      "abstained": [],
+      "judgeAvg": 7.933333333333333,
+      "total": 8.346666666666668,
+      "rank": 1
+    },
+    {
+      "contestant": "gemini-flash",
+      "label": "Dish B",
+      "model": "gemini/gemini-3.8-flash",
+      "forfeit": "The dish was cut off at the 32000-token output limit before </html>. Raise this chef's maxTokens.",
+      "title": "No dish",
+      "pitch": "",
+      "presentation": "",
+      "mech": null,
+      "judges": [],
+      "abstained": [],
+      "judgeAvg": 0,
+      "total": 0,
+      "rank": 2
+    },
+    {
+      "contestant": "nemotron",
+      "label": "Dish A",
+      "model": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+      "forfeit": "The dish was cut off at the 16000-token output limit before </html>. Raise this chef's maxTokens.",
+      "title": "No dish",
+      "pitch": "",
+      "presentation": "",
+      "mech": null,
+      "judges": [],
+      "abstained": [],
+      "judgeAvg": 0,
+      "total": 0,
+      "rank": 3
+    }
+  ],
+  "winner": "ernie",
+  "pressure": {
+    "spec": "A colour palette builder: pick a base colour, generate five harmonious colours, show hex and HSL, click any swatch to copy.",
+    "chefs": [
+      "gemini-flash",
+      "nemotron"
+    ],
+    "forfeits": {},
+    "votes": [
+      {
+        "judge": "pragmatist",
+        "judgeName": "The Pragmatist",
+        "winner": "gemini-flash",
+        "reason": "Both hit the spec, but Dish B paints the hex/HSL labels with a colour derived from the swatch while they sit on the card background — so on dark swatches in light mode (and light swatches in dark mode) the codes wash out to near-invisible, which is the one thing the spec asks you to read. Dish A keeps every label legible, marks the base swatch, accepts typed hex, and copies on click and keyboard w",
+        "order": [
+          "gemini-flash",
+          "nemotron"
+        ],
+        "model": "openrouter/particle-ai/particle-1:free"
+      },
+      {
+        "judge": "craftsman",
+        "judgeName": "The Craftsman",
+        "winner": "gemini-flash",
+        "reason": "B delivers the full five-swatch palette with base included and labeled, plus clear HEX/HSL and one-click copy, while A only shows three generated swatches and omits the base from the set. B’s denser controls, roles, and export actions still stay within the brief without breaking phone layout.",
+        "order": [
+          "nemotron",
+          "gemini-flash"
+        ],
+        "model": "xai/grok-4.5"
+      },
+      {
+        "judge": "maverick",
+        "judgeName": "The Maverick",
+        "winner": null,
+        "reason": "Abstained: same model family as one of the chefs."
+      }
+    ],
+    "eliminated": "nemotron",
+    "decidedBy": "votes"
+  },
+  "eliminated": "nemotron"
+}

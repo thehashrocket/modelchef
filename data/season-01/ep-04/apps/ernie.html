@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadence — Read-Aloud Rehearsal Studio</title>
+<meta name="description" content="Cadence is a read-aloud rehearsal studio for anyone giving a speech, toast, or pitch: paste your words, spot tongue-twisters and filler, and rehearse on an auto-scrolling prompter that paces itself to your speaking speed.">
+<style>
+  :root{
+    --paper:#efe6d3; --card:#fbf6ea; --card2:#fffdf7;
+    --ink:#2b2620; --soft:#6b6152; --line:#e0d4ba; --line2:#cdbf9f;
+    --terra:#c1502e; --terra-soft:#f4d9cb;
+    --sage:#5f8f7e; --sage-soft:#dbe9e2;
+    --gold:#e8b44a;
+    --stage1:#20261f; --stage2:#141814; --stage-ink:#ece3d0; --stage-dim:#9aa39a;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:"SFMono-Regular",ui-monospace,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:var(--sans); color:var(--ink);
+    background:
+      radial-gradient(1100px 520px at 8% -12%, #f8f0e1, transparent 60%),
+      radial-gradient(900px 480px at 112% 6%, #ece0c6, transparent 60%),
+      var(--paper);
+    min-height:100vh; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px; margin:0 auto; padding:26px 18px 60px}
+  header.top{margin:6px 2px 22px}
+  .brand{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  .brand h1{font-family:var(--serif); font-size:clamp(30px,5.4vw,46px); margin:0; letter-spacing:-.5px; font-weight:600}
+  .brand .dot{color:var(--terra)}
+  .tag{color:var(--soft); font-size:15px; margin:6px 0 0; max-width:60ch; line-height:1.5}
+  .layout{display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start}
+  @media (max-width:880px){ .layout{grid-template-columns:1fr} }
+
+  .card{background:var(--card); border:1px solid var(--line); border-radius:16px;
+    box-shadow:0 1px 0 #fff inset, 0 10px 26px -18px rgba(60,45,20,.5)}
+  .pad{padding:16px}
+
+  .lbl{display:flex; align-items:center; justify-content:space-between; gap:10px;
+    font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--soft); margin:0 2px 8px; font-weight:600}
+  .lbl .hint{letter-spacing:0; text-transform:none; font-weight:400; font-size:11.5px; color:#9b917d}
+
+  textarea#script{
+    width:100%; min-height:230px; resize:vertical; border:1px solid var(--line2);
+    background:var(--card2); color:var(--ink); border-radius:12px; padding:14px 15px;
+    font-family:var(--serif); font-size:16px; line-height:1.62; outline:none;
+    box-shadow:0 1px 2px rgba(80,60,20,.06) inset;
+  }
+  textarea#script:focus{border-color:var(--terra); box-shadow:0 0 0 3px var(--terra-soft)}
+
+  .wpm{display:flex; align-items:center; gap:12px; margin:14px 2px 4px; flex-wrap:wrap}
+  .wpm .name{font-size:13px; color:var(--soft)}
+  .wpm input[type=range]{flex:1; min-width:120px; accent-color:var(--terra)}
+  .wpm .val{font-family:var(--mono); font-size:14px; background:#efe6d1; border:1px solid var(--line2);
+    padding:3px 9px; border-radius:8px; min-width:64px; text-align:center}
+
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:14px 2px 2px}
+  @media (max-width:420px){ .stats{grid-template-columns:repeat(2,1fr)} }
+  .stat{background:var(--card2); border:1px solid var(--line); border-radius:11px; padding:10px 11px}
+  .stat b{display:block; font-family:var(--serif); font-size:21px; line-height:1.1; font-weight:600}
+  .stat span{font-size:11px; letter-spacing:.04em; color:var(--soft); text-transform:uppercase}
+
+  .chips{margin:16px 2px 0}
+  .chips h3{font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--soft); margin:0 0 8px; font-weight:600}
+  .row{display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px}
+  .chip{font-size:12.5px; padding:4px 10px; border-radius:999px; border:1px solid; font-family:var(--mono)}
+  .chip.trip{color:#8e3417; background:var(--terra-soft); border-color:#e7b9a6}
+  .chip.hedge{color:#38614f; background:var(--sage-soft); border-color:#bcd6ca}
+  .chip .n{opacity:.6; font-size:11px; margin-left:4px}
+  .empty{color:#a89d88; font-size:13px; font-style:italic}
+  .fine{color:#a89d88; font-size:11.5px; margin:12px 2px 0; line-height:1.5}
+
+  /* Stage */
+  .stage{background:linear-gradient(160deg,var(--stage1),var(--stage2)); border:1px solid #0d100d;
+    border-radius:16px; overflow:hidden; display:flex; flex-direction:column;
+    box-shadow:0 18px 40px -22px rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.04) inset}
+  .stage-bar{display:flex; align-items:center; gap:10px; padding:11px 16px;
+    border-bottom:1px solid rgba(255,255,255,.07); color:var(--stage-dim)}
+  .rec{width:9px; height:9px; border-radius:50%; background:#5a3b34; transition:.2s}
+  .stage.playing .rec{background:#e0533a; box-shadow:0 0 0 0 rgba(224,83,58,.6); animation:pulse 1.4s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(224,83,58,.5)}70%{box-shadow:0 0 0 8px rgba(224,83,58,0)}100%{box-shadow:0 0 0 0 rgba(224,83,58,0)}}
+  .stage-bar .name{font-size:12px; letter-spacing:.18em; text-transform:uppercase}
+  .stage-bar .tc{margin-left:auto; font-family:var(--mono); font-size:13px; color:#c9d0c7}
+
+  .prompter{position:relative; height:min(58vh,460px); min-height:300px; overflow:hidden}
+  @media (min-width:881px){ .prompter{height:520px} }
+  .scroller{position:absolute; inset:0; overflow-y:auto; overflow-x:hidden;
+    scrollbar-width:none; scroll-behavior:auto}
+  .scroller::-webkit-scrollbar{width:0; height:0}
+  .content{position:relative; padding:30px 30px 46vh; font-family:var(--serif);
+    color:var(--stage-ink); font-size:clamp(19px,2.5vw,25px); line-height:1.72;
+    white-space:pre-wrap; overflow-wrap:break-word; word-break:normal; text-align:left;
+    -webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 82%,transparent);
+            mask-image:linear-gradient(180deg,transparent,#000 12%,#000 82%,transparent)}
+  .content .word{padding:1px 0; border-radius:4px; transition:background .12s,color .12s}
+  .content .trip{box-shadow:inset 0 -2px 0 var(--gold); }
+  .content .hedge{color:#8fb6a6; font-style:italic}
+  .content .punct{color:#7d8a7f}
+  .content .word.current{background:var(--gold); color:#20180a; box-shadow:0 0 16px -2px rgba(232,180,74,.6)}
+
+  .playhead{position:absolute; left:0; right:0; height:0; pointer-events:none; z-index:3;
+    border-top:1px solid rgba(232,180,74,.55)}
+  .playhead::before,.playhead::after{content:""; position:absolute; top:-5px; width:0; height:0;
+    border-top:5px solid transparent; border-bottom:5px solid transparent}
+  .playhead::before{left:7px; border-left:8px solid var(--gold)}
+  .playhead::after{right:7px; border-right:8px solid var(--gold)}
+
+  .stage-controls{display:flex; align-items:center; gap:10px; padding:12px 14px;
+    border-top:1px solid rgba(255,255,255,.07); flex-wrap:wrap}
+  button{font-family:var(--sans); cursor:pointer; border-radius:10px; border:1px solid transparent;
+    font-size:14px; padding:9px 15px; transition:.15s; font-weight:600}
+  .btn-play{background:var(--terra); color:#fff; min-width:104px}
+  .btn-play:hover{background:#a8431f}
+  .btn-ghost{background:rgba(255,255,255,.06); color:#d8ded6; border-color:rgba(255,255,255,.12)}
+  .btn-ghost:hover{background:rgba(255,255,255,.12)}
+  .keys{margin-left:auto; font-size:11.5px; color:#7f8a80; font-family:var(--mono)}
+  .keys kbd{background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14);
+    border-radius:5px; padding:1px 5px; color:#c2c9c1}
+  .bar-track{position:absolute; left:0; bottom:0; height:3px; width:100%; background:rgba(255,255,255,.06)}
+  .bar-fill{height:100%; width:0; background:linear-gradient(90deg,var(--terra),var(--gold))}
+  .legend{display:flex; gap:16px; flex-wrap:wrap; margin:13px 4px 0; font-size:12px; color:var(--soft)}
+  .legend i{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:-1px}
+  .legend .a{background:var(--gold)} .legend .b{background:#8fb6a6} .legend .c{background:#7d8a7f}
+  footer.foot{margin-top:26px; text-align:center; color:#a89d88; font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><h1>Cadence<span class="dot">.</span></h1></div>
+    <p class="tag">Paste the words you have to say out loud. Cadence times them, flags what will trip your tongue, and rehearses you on a prompter that keeps your pace.</p>
+  </header>
+
+  <div class="layout">
+    <!-- EDITOR -->
+    <section class="card pad" aria-label="Script editor">
+      <div class="lbl"><span>Your words</span><span class="hint">edit freely — saved as you go</span></div>
+      <textarea id="script" spellcheck="true" aria-label="Your script">Good evening, everyone. For those who don't know me, I'm Sam, and I've had the ridiculous privilege of calling Maya my best friend since we were nine years old. I think it's fair to say I've watched her become someone truly extraordinary: brilliant, stubborn, and just really, really kind. When she first told me about Leo, she was sort of nervous, like she wasn't sure it would last. But I saw it immediately. I saw the way she laughed a little differently. So here's what I know. Love isn't always some grand, cinematic thing. Most of the time it's small. It's remembering how someone takes their coffee. It's showing up. Basically, it's choosing each other, again and again, on the ordinary Tuesdays. Maya, Leo, you two make the everyday feel unforgettable. So please, raise a glass. To the two of you, and to all the ordinary Tuesdays still to come.</textarea>
+
+      <div class="wpm">
+        <span class="name">Speaking pace</span>
+        <input id="wpm" type="range" min="80" max="200" step="1" value="130" aria-label="Words per minute">
+        <span class="val" id="wpmVal">130 wpm</span>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b id="sTime">0:00</b><span>Est. time</span></div>
+        <div class="stat"><b id="sWords">0</b><span>Words</span></div>
+        <div class="stat"><b id="sGrade">–</b><span>Reading</span></div>
+        <div class="stat"><b id="sHedge">0</b><span>Fillers</span></div>
+      </div>
+
+      <div class="chips">
+        <h3>Tongue-twisters <span style="text-transform:none;letter-spacing:0;color:#a89d88">· 4+ syllables</span></h3>
+        <div class="row" id="tripChips"></div>
+        <h3>Filler to watch</h3>
+        <div class="row" id="hedgeChips"></div>
+      </div>
+      <p class="fine">Syllable counts and reading grade (Flesch–Kincaid) are estimates, not verdicts.</p>
+    </section>
+
+    <!-- STAGE -->
+    <section aria-label="Rehearsal prompter">
+      <div class="stage" id="stage">
+        <div class="stage-bar">
+          <span class="rec"></span><span class="name">Stage</span>
+          <span class="tc" id="timecode">0:00 / 0:00</span>
+        </div>
+        <div class="prompter" id="prompter">
+          <div class="scroller" id="scroller"><div class="content" id="content"></div></div>
+          <div class="playhead" id="playhead"></div>
+        </div>
+        <div class="stage-controls">
+          <button class="btn-play" id="playBtn" aria-label="Play or pause">▶ Rehearse</button>
+          <button class="btn-ghost" id="restartBtn">↺ Restart</button>
+          <span class="keys"><kbd>Space</kbd> play · <kbd>R</kbd> restart</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+      </div>
+      <div class="legend">
+        <span><i class="a"></i>tongue-twister</span>
+        <span><i class="b"></i>filler</span>
+        <span><i class="c"></i>pause punctuation</span>
+      </div>
+    </section>
+  </div>
+
+  <footer class="foot">Cadence · a rehearsal studio for the words you have to say out loud</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var HEDGES = ["um","uh","erm","hmm","like","basically","actually","literally","honestly",
+    "obviously","simply","totally","essentially","just","really","very","quite","rather",
+    "maybe","perhaps","anyway","stuff","kinda","sorta"];
+  var HEDGESET = {}; HEDGES.forEach(function(w){HEDGESET[w]=1;});
+
+  var els = {
+    input: document.getElementById("script"),
+    wpm: document.getElementById("wpm"),
+    wpmVal: document.getElementById("wpmVal"),
+    sTime: document.getElementById("sTime"),
+    sWords: document.getElementById("sWords"),
+    sGrade: document.getElementById("sGrade"),
+    sHedge: document.getElementById("sHedge"),
+    tripChips: document.getElementById("tripChips"),
+    hedgeChips: document.getElementById("hedgeChips"),
+    stage: document.getElementById("stage"),
+    prompter: document.getElementById("prompter"),
+    scroller: document.getElementById("scroller"),
+    content: document.getElementById("content"),
+    playhead: document.getElementById("playhead"),
+    playBtn: document.getElementById("playBtn"),
+    restartBtn: document.getElementById("restartBtn"),
+    timecode: document.getElementById("timecode"),
+    barFill: document.getElementById("barFill")
+  };
+
+  var state = {
+    wpm:130, words:0, duration:0, playing:false,
+    raf:0, last:0, speed:0, scrollable:0, lineY:0,
+    tops:[], wordEls:[], curIdx:-1, curEl:null
+  };
+
+  function clean(w){ return w.toLowerCase().replace(/[^a-z]/g,""); }
+
+  function syllables(word){
+    word = clean(word);
+    if(word.length<=3) return 1;
+    word = word.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/,"").replace(/^y/,"");
+    var m = word.match(/[aeiouy]{1,2}/g);
+    return m ? m.length : 1;
+  }
+
+  function words(text){
+    var m = text.match(/[A-Za-z0-9]+(?:['\u2019\-][A-Za-z0-9]+)*/g);
+    return m || [];
+  }
+
+  function computeStats(text){
+    var list = words(text), sylTotal=0, hedgeCount=0, i, w, c, s;
+    var tripMap = {}, hedgeMap = {};
+    for(i=0;i<list.length;i++){
+      w = list[i]; c = clean(w); if(!c) continue;
+      s = syllables(c); sylTotal += s;
+      if(HEDGESET[c]){ hedgeCount++; hedgeMap[c]=(hedgeMap[c]||0)+1; }
+      else if(s>=4 && c.length>=6){
+        if(!tripMap[c]) tripMap[c]={w:c,count:0,syl:s};
+        tripMap[c].count++;
+      }
+    }
+    var wc = list.length;
+    var sent = (text.match(/[^.!?\n]+[.!?]*/g)||[]).filter(function(x){return x.trim().length;}).length || (wc?1:0);
+    var grade = 0;
+    if(wc>0 && sent>0){
+      grade = 0.39*(wc/sent) + 11.8*(sylTotal/wc) - 15.59;
+      if(grade<1) grade=1;
+    }
+    var trips = Object.keys(tripMap).map(function(k){return tripMap[k];})
+      .sort(function(a,b){ return b.syl-a.syl || b.count-a.count || a.w.localeCompare(b.w); }).slice(0,12);
+    var hedges = Object.keys(hedgeMap).map(function(k){return {w:k,count:hedgeMap[k]};}
+      ).sort(function(a,b){ return b.count-a.count || a.w.localeCompare(b.w); }).slice(0,12);
+    return { words:wc, grade:grade, hedgeCount:hedgeCount, trips:trips, hedges:hedges };
+  }
+
+  function fmt(s){
+    s = Math.max(0, Math.round(s||0));
+    var m = Math.floor(s/60), ss = s%60;
+    return m + ":" + (ss<10?"0":"") + ss;
+  }
+
+  function renderStats(st){
+    els.sWords.textContent = st.words;
+    els.sHedge.textContent = st.hedgeCount;
+    els.sGrade.textContent = st.words ? ("Gr "+Math.round(st.grade)) : "–";
+    els.sTime.textContent = fmt(state.duration);
+    // chips
+    els.tripChips.innerHTML = "";
+    if(!st.trips.length){ els.tripChips.innerHTML = '<span class="empty">None — smooth sailing.</span>'; }
+    else st.trips.forEach(function(t){
+      var c=document.createElement("span"); c.className="chip trip";
+      c.textContent=t.w; var n=document.createElement("span"); n.className="n"; n.textContent="×"+t.count;
+      c.appendChild(n); els.tripChips.appendChild(c);
+    });
+    els.hedgeChips.innerHTML = "";
+    if(!st.hedges.length){ els.hedgeChips.innerHTML = '<span class="empty">None — nicely lean.</span>'; }
+    else st.hedges.forEach(function(t){
+      var c=document.createElement("span"); c.className="chip hedge";
+      c.textContent=t.w; var n=document.createElement("span"); n.className="n"; n.textContent="×"+t.count;
+      c.appendChild(n); els.hedgeChips.appendChild(c);
+    });
+  }
+
+  function renderStage(text){
+    var frag = document.createDocumentFragment();
+    var re = /([A-Za-z0-9]+(?:['\u2019\-][A-Za-z0-9]+)*)|(\s+)|([^\sA-Za-z0-9]+)/g;
+    var m;
+    while((m = re.exec(text)) !== null){
+      if(m[1] !== undefined){
+        var c = clean(m[1]);
+        var span = document.createElement("span");
+        span.className = "word";
+        if(HEDGESET[c]) span.className += " hedge";
+        else if(syllables(c)>=4 && c.length>=6) span.className += " trip";
+        span.textContent = m[1];
+        frag.appendChild(span);
+      } else if(m[2] !== undefined){
+        frag.appendChild(document.createTextNode(m[2]));
+      } else {
+        var p = document.createElement("span");
+        p.className = "punct"; p.textContent = m[3];
+        frag.appendChild(p);
+      }
+    }
+    els.content.innerHTML = "";
+    els.content.appendChild(frag);
+  }
+
+  function layout(){
+    state.lineY = els.prompter.clientHeight * 0.4;
+    els.playhead.style.top = state.lineY + "px";
+    var spans = els.content.querySelectorAll(".word");
+    state.wordEls = Array.prototype.slice.call(spans);
+    state.tops = state.wordEls.map(function(el){ return el.offsetTop; });
+    state.curIdx = -1; state.curEl = null;
+    updateSpeed();
+    updatePlayhead();
+  }
+
+  function updateSpeed(){
+    state.scrollable = Math.max(0, els.content.scrollHeight - els.prompter.clientHeight);
+    state.speed = state.duration>0 ? state.scrollable/state.duration : 0;
+  }
+
+  function nearest(arr, target){
+    var lo=0, hi=arr.length-1;
+    if(hi<0) return -1;
+    while(lo<hi){ var mid=(lo+hi)>>1; if(arr[mid]<target) lo=mid+1; else hi=mid; }
+    var a=arr[lo], b=lo>0?arr[lo-1]:Infinity;
+    return (Math.abs(b-target) < Math.abs(a-target)) ? lo-1 : lo;
+  }
+
+  function updateTimecode(){
+    var p = state.scrollable>0 ? Math.min(1, els.scroller.scrollTop/state.scrollable) : 0;
+    els.barFill.style.width = (p*100) + "%";
+    els.timecode.textContent = fmt(p*state.duration) + " / " + fmt(state.duration);
+  }
+
+  function updatePlayhead(){
+    if(!state.tops.length){ updateTimecode(); return; }
+    var target = els.scroller.scrollTop + state.lineY;
+    var idx = nearest(state.tops, target);
+    if(idx !== state.curIdx && idx>=0){
+      if(state.curEl) state.curEl.classList.remove("current");
+      var el = state.wordEls[idx];
+      if(el) el.classList.add("current");
+      state.curIdx = idx; state.curEl = el;
+    }
+    updateTimecode();
+  }
+
+  function tick(ts){
+    if(!state.playing) return;
+    if(!state.last) state.last = ts;
+    var dt = (ts - state.last)/1000; state.last = ts;
+    if(dt>0.25) dt=0.25;
+    els.scroller.scrollTop += state.speed * dt;
+    if(els.scroller.scrollTop >= state.scrollable - 0.5){
+      els.scroller.scrollTop = state.scrollable;
+      updatePlayhead();
+      setPlaying(false);
+      return;
+    }
+    updatePlayhead();
+    state.raf = requestAnimationFrame(tick);
+  }
+
+  function setPlaying(b){
+    state.playing = b;
+    if(state.raf){ cancelAnimationFrame(state.raf); state.raf=0; }
+    els.stage.classList.toggle("playing", b);
+    els.playBtn.textContent = b ? "❚❚ Pause" : "▶ Rehearse";
+    if(b){
+      if(els.scroller.scrollTop >= state.scrollable - 1) els.scroller.scrollTop = 0;
+      state.last = 0;
+      state.raf = requestAnimationFrame(tick);
+    }
+  }
+
+  function recompute(){
+    var text = els.input.value;
+    var st = computeStats(text);
+    state.words = st.words;
+    state.duration = st.words>0 ? st.words/state.wpm*60 : 0;
+    renderStats(st);
+    renderStage(text);
+    setPlaying(false);
+    els.scroller.scrollTop = 0;
+    requestAnimationFrame(function(){ layout(); });
+    save();
+  }
+
+  function updateTiming(){
+    state.duration = state.words>0 ? state.words/state.wpm*60 : 0;
+    els.sTime.textContent = fmt(state.duration);
+    updateSpeed();
+    updateTimecode();
+    save();
+  }
+
+  // persistence with fallback
+  var mem = null, KEY = "cadence.v1";
+  function save(){
+    var data = { text: els.input.value, wpm: state.wpm };
+    mem = data;
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e){}
+  }
+  function load(){
+    var data = null;
+    try { var raw = localStorage.getItem(KEY); if(raw) data = JSON.parse(raw); } catch(e){ data = null; }
+    if(!data) data = mem;
+    if(data){
+      if(typeof data.text === "string") els.input.value = data.text;
+      if(typeof data.wpm === "number"){
+        state.wpm = Math.max(80, Math.min(200, data.wpm));
+        els.wpm.value = state.wpm;
+      }
+    }
+    els.wpmVal.textContent = state.wpm + " wpm";
+  }
+
+  // events
+  var deb;
+  els.input.addEventListener("input", function(){
+    clearTimeout(deb); deb = setTimeout(recompute, 220);
+  });
+  els.wpm.addEventListener("input", function(){
+    state.wpm = +els.wpm.value || 130;
+    els.wpmVal.textContent = state.wpm + " wpm";
+    updateTiming();
+  });
+  els.playBtn.addEventListener("click", function(){ setPlaying(!state.playing); });
+  els.restartBtn.addEventListener("click", function(){
+    setPlaying(false); els.scroller.scrollTop = 0; updatePlayhead();
+  });
+  els.scroller.addEventListener("wheel", function(){ if(state.playing) setPlaying(false); }, {passive:true});
+  els.scroller.addEventListener("touchstart", function(){ if(state.playing) setPlaying(false); }, {passive:true});
+
+  document.addEventListener("keydown", function(e){
+    var t = e.target, tag = (t && t.tagName || "").toLowerCase();
+    if(tag === "textarea" || tag === "input") return;
+    if(e.code === "Space"){ e.preventDefault(); setPlaying(!state.playing); }
+    else if(e.key === "r" || e.key === "R"){
+      setPlaying(false); els.scroller.scrollTop = 0; updatePlayhead();
+    }
+  });
+
+  var rz;
+  window.addEventListener("resize", function(){
+    clearTimeout(rz); rz = setTimeout(function(){ layout(); }, 120);
+  });
+
+  // go
+  load();
+  recompute();
+})();
+</script>
+</body>
+</html>
