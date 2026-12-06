@@ -2,8 +2,11 @@
 // uses, so dead IDs, missing keys and too-large max_tokens values show up
 // before an episode does. Run after editing src/config.ts: `pnpm check-models`.
 // A model skipped for a missing key fails the check unless --allow-skip is given.
+// Chefs who are out of the season (state.json under DATA_DIR) are not pinged:
+// they never cook again, so a dead ID there is history, not a problem.
 import { CONTESTANTS, GUEST_JUDGE, JUDGES, PROVIDERS, type ModelRef } from './config';
 import { chat } from './llm';
+import { loadState } from './state';
 
 /** Judges are always called with this budget (see episode.ts). */
 const JUDGE_MAX_TOKENS = 8000;
@@ -14,7 +17,10 @@ const add = (who: string, ref: ModelRef, maxTokens: number) => {
   const prev = checks.get(key);
   checks.set(key, { ref, maxTokens: Math.max(maxTokens, prev?.maxTokens ?? 0), usedBy: [...(prev?.usedBy ?? []), who] });
 };
-for (const c of CONTESTANTS) for (const ref of c.models) add(c.id, ref, c.maxTokens);
+const state = loadState();
+const out = CONTESTANTS.filter((c) => state.contestants[c.id] && state.contestants[c.id]!.status !== 'active');
+for (const c of CONTESTANTS) if (!out.includes(c)) for (const ref of c.models) add(c.id, ref, c.maxTokens);
+if (out.length) console.log(`OUT   not checked, out of ${state.season}: ${out.map((c) => `${c.id} (${state.contestants[c.id]!.status})`).join(', ')}`);
 for (const j of [...JUDGES, ...(GUEST_JUDGE ? [GUEST_JUDGE] : [])]) for (const ref of j.models) add(j.id, ref, JUDGE_MAX_TOKENS);
 
 // Extra arguments are tried as chef candidates, e.g.
