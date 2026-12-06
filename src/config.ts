@@ -137,9 +137,15 @@ export const JUDGES: Judge[] = [
     // Ling 3.2 Flash (inclusionai/ling-3.2-flash:free) was first until OpenRouter
     // retired it (404, 2026-12-06); Particle-1 has judged every dish since
     // episode 3. Its old fallback, dots-studio/dots-3-note-preview:free, went
-    // the same way in November 2026. No fallback now: add one from a lab with
-    // no chef in the kitchen.
-    models: [{ provider: 'openrouter', model: 'particle-ai/particle-1:free' }],
+    // the same way in November 2026.
+    // Fallback: Recursive's Flint 1.1, a coding-agent model with 262K context, so
+    // it can read the full 80K-char source. No chef comes from Recursive. `family`
+    // above names only the first model's lab; keep every fallback from a lab with
+    // no chef, or the same-family abstention will not catch it.
+    models: [
+      { provider: 'openrouter', model: 'particle-ai/particle-1:free' },
+      { provider: 'openrouter', model: 'recursive/flint-v1.1:free' },
+    ],
     short: 'Pragmatist',
     color: { light: '#0369a1', dark: '#7dd3fc' },
     bio: 'Runs a small business. Asks one question of every dish: would anyone open this twice?',
