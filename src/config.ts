@@ -108,6 +108,9 @@ export const CONTESTANTS: Contestant[] = [
     models: [{ provider: 'openrouter', model: 'nvidia/nemotron-3-ultra-550b-a55b:free' }],
     maxTokens: 16000,
   },
+  // Eliminated in season 1, episode 1, and retired by OpenRouter (404) on
+  // 2026-12-06. Kept so the season-1 archive still shows its name; episodes
+  // only call active chefs, and check-models skips chefs who are out.
   {
     id: 'cohere-north',
     name: 'Cohere North Mini Code',
@@ -122,20 +125,21 @@ export const JUDGES: Judge[] = [
     id: 'pragmatist',
     name: 'The Pragmatist',
     // No chef comes from this lab, so this judge scores every dish. (It ran on
-    // Gemini in the pilot and had to sit out both Google chefs.)
-    family: 'inclusionai',
+    // Gemini in the pilot and had to sit out both Google chefs, then on
+    // inclusionAI's Ling until OpenRouter retired it.) Particle-1 is
+    // post-trained on DeepSeek, so that is the family that must abstain.
+    family: 'deepseek',
     lens: 'usefulness',
     persona:
       'You run a small business and have no patience for demos. You ask one question of every dish: would a real person open this a second time? You are blunt, specific, and fair.',
     vision: false,
     sourceChars: 80000,
-    // The fallback is another lab with no chef in the kitchen.
-    models: [
-      { provider: 'openrouter', model: 'inclusionai/ling-3.2-flash:free' },
-      // Was dots-studio/dots-3-note-preview:free, retired by OpenRouter (404) in
-      // November 2026. Particle-1 is post-trained on DeepSeek; no DeepSeek chef.
-      { provider: 'openrouter', model: 'particle-ai/particle-1:free' },
-    ],
+    // Ling 3.2 Flash (inclusionai/ling-3.2-flash:free) was first until OpenRouter
+    // retired it (404, 2026-12-06); Particle-1 has judged every dish since
+    // episode 3. Its old fallback, dots-studio/dots-3-note-preview:free, went
+    // the same way in November 2026. No fallback now: add one from a lab with
+    // no chef in the kitchen.
+    models: [{ provider: 'openrouter', model: 'particle-ai/particle-1:free' }],
     short: 'Pragmatist',
     color: { light: '#0369a1', dark: '#7dd3fc' },
     bio: 'Runs a small business. Asks one question of every dish: would anyone open this twice?',
