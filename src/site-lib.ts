@@ -475,6 +475,22 @@ ${pressureBlock(season, ep, root)}`;
 }
 
 // ---------------------------------------------------------------------------
+// How a dish is locked down. The published copy carries DISH_CSP in a <meta>;
+// the dish page frames it with DISH_SANDBOX. A <meta> cannot sandbox, so
+// vercel.json sends both as a header too, for a copy opened directly
+// (dishHeaderCsp; a test keeps vercel.json in step).
+
+export const DISH_CSP =
+  "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; worker-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+
+export const DISH_SANDBOX = 'allow-scripts allow-forms allow-modals allow-downloads allow-pointer-lock';
+
+/** The Content-Security-Policy header for /s/<season>/<ep>/apps/ and pressure/. */
+export function dishHeaderCsp(): string {
+  return `sandbox ${DISH_SANDBOX}; ${DISH_CSP}; frame-ancestors 'self'`;
+}
+
+// ---------------------------------------------------------------------------
 // The dish page: a bar over the sandboxed iframe, and a Verdict panel.
 
 export interface DishLink {

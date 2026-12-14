@@ -19,15 +19,23 @@ export async function capture(
   const networkAttempts: string[] = [];
   const shots = { desktop: `${shotPrefix}-desktop.jpg`, mobile: `${shotPrefix}-mobile.jpg` };
 
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-  const page = await context.newPage();
+  // Service workers would see requests the routes below do not.
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
 
-  await page.route('**/*', (route) => {
+  // On the context, so popups and frames are covered too. The browser itself
+  // has no network either (browser.ts); these routes are what records the tries.
+  await context.route('**/*', (route) => {
     const url = route.request().url();
     if (url.startsWith('file:') || url.startsWith('data:') || url.startsWith('blob:')) return route.continue();
     networkAttempts.push(url.slice(0, 200));
     return route.abort();
   });
+  // HTTP routes never see WebSockets. Never connected to a server: closed at once.
+  await context.routeWebSocket(/.*/, (ws) => {
+    networkAttempts.push(ws.url().slice(0, 200));
+    void ws.close().catch(() => {});
+  });
+  const page = await context.newPage();
   page.on('console', (msg) => {
     // Blocked requests log their own error; those are counted as network attempts.
     if (msg.type() === 'error' && !msg.text().includes('net::ERR')) consoleErrors.push(msg.text().slice(0, 200));
