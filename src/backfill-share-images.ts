@@ -3,7 +3,8 @@
 // written on its own, so a failed run can be fixed and re-run.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { chromium, type Browser } from 'playwright';
+import type { Browser } from 'playwright';
+import { launchBrowser } from './browser';
 import { DATA_DIR } from './config';
 import { renderShareImage, shareCardFor } from './share-image';
 import type { Episode } from './state';
@@ -60,7 +61,7 @@ try {
     try {
       if (!browser) {
         try {
-          browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+          browser = await launchBrowser();
         } catch (err) {
           throw new Error(`${(err as Error).message.split('\n')[0]} Run pnpm exec playwright install chromium (or set CHROME_PATH).`);
         }

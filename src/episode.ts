@@ -6,7 +6,8 @@
 // cooks the next episode.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { chromium, type Browser } from 'playwright';
+import type { Browser } from 'playwright';
+import { launchBrowser } from './browser';
 import { capture } from './capture';
 import { decideGuest, readCredit, reconcileGuest, recomputeTotal, type CreditReading } from './finale';
 import { renderShareImage, shareCardFor } from './share-image';
@@ -455,8 +456,8 @@ async function main() {
   let pressure: PressureTest | null = null;
   let guestRuleSkipped: string | null = null;
 
-  // Set CHROME_PATH to use an installed Chrome instead of Playwright's download.
-  const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+  // No API keys and no network: see browser.ts.
+  const browser = await launchBrowser();
   try {
     // A chef whose provider is down gets a second turn at the end of the round, after
     // everyone else has cooked: provider outages are often over by then. Same brief,
