@@ -62,7 +62,9 @@ export const OFFLINE_ARGS = [
 export function launchOptions(env: NodeJS.ProcessEnv = process.env): LaunchOptions {
   return {
     // Set CHROME_PATH to use an installed Chrome instead of Playwright's download.
-    ...(env.CHROME_PATH ? { executablePath: env.CHROME_PATH } : {}),
+    // Otherwise the full Chromium build, not the default headless shell: the
+    // shell ignores the WebRTC switch below, and STUN packets get out.
+    ...(env.CHROME_PATH ? { executablePath: env.CHROME_PATH } : { channel: 'chromium' }),
     env: browserEnv(env),
     // <-loopback> takes back Chromium's built-in exemption for localhost.
     proxy: { server: DEAD_PROXY, bypass: '<-loopback>' },
