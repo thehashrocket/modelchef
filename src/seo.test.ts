@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { extractLinks } from './links';
-import { evAttrs, metaTags, robotsTxt, sitemapXml } from './site-lib';
+import { DISH_CSP, DISH_SANDBOX, dishHeaderCsp, evAttrs, metaTags, robotsTxt, sitemapXml } from './site-lib';
 
 describe('evAttrs', () => {
   it('marks an element with an event name and JSON props, escaped for an attribute', () => {
@@ -40,4 +41,17 @@ describe('robotsTxt', () => {
     assert.match(txt, /\nSitemap: https:\/\/e\.test\/sitemap\.xml\n$/);
   });
   it('has no sitemap line without a site URL', () => assert.ok(!robotsTxt('').includes('Sitemap')));
+});
+
+describe('vercel.json', () => {
+  it('sandboxes the raw dish copies with the same policy the site uses', () => {
+    const config = JSON.parse(readFileSync('vercel.json', 'utf8')) as { headers?: { source: string; headers: { key: string; value: string }[] }[] };
+    const rule = config.headers?.find((h) => h.source === '/s/:season/:episode/(apps|pressure)/(.*)');
+    assert.ok(rule, 'vercel.json has no header rule for the dish copies');
+    const csp = rule.headers.find((h) => h.key === 'Content-Security-Policy')?.value;
+    assert.equal(csp, dishHeaderCsp());
+    assert.ok(csp.startsWith(`sandbox ${DISH_SANDBOX};`));
+    assert.ok(csp.includes(DISH_CSP));
+    assert.ok(!DISH_SANDBOX.includes('allow-same-origin'), 'a dish must never share the site origin');
+  });
 });

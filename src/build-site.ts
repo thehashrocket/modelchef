@@ -9,6 +9,8 @@ import {
   atomFeed,
   chefName,
   dishChrome,
+  DISH_CSP,
+  DISH_SANDBOX,
   episodeBlock,
   epAnchor,
   epPath,
@@ -40,8 +42,7 @@ import { average, type Entry, type Episode, type SeasonState } from './state';
 
 const OUT = 'dist';
 
-const CSP =
-  `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; worker-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">`;
+const CSP = `<meta http-equiv="Content-Security-Policy" content="${DISH_CSP}">`;
 
 /** Published copies of a dish cannot reach the network, whatever the code tries. */
 function lockDown(html: string): string {
@@ -306,7 +307,7 @@ iframe{flex:1;min-height:0;border:0;width:100%;background:#fff}
 <body>
 ${opts.bar}
 <section id="verdict" aria-label="Verdict" hidden>${opts.panel}</section>
-<iframe src="${esc(src)}" sandbox="allow-scripts allow-forms allow-modals allow-downloads allow-pointer-lock" title="${esc(title)}"></iframe>
+<iframe src="${esc(src)}" sandbox="${DISH_SANDBOX}" title="${esc(title)}"></iframe>
 <script>
 const b = document.querySelector('.vbtn'), v = document.getElementById('verdict');
 const set = (open) => {
